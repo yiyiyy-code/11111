@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>女帝·男色经济 | 初始开场配置</title>
+  <link rel="stylesheet" href="https://testingcf.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --c-bg: #121018;
+      --c-surface: #1b1824;
+      --c-elevated: #252032;
+      --c-border: rgba(212, 175, 55, 0.34);
+      --c-primary: #d8b566;
+      --c-primary-strong: #f2d288;
+      --c-accent: #c85a7c;
+      --c-text: #f0eadc;
+      --c-muted: #a49cb0;
+      --c-success: #5cc99b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--c-text);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .wizard-card {
+      max-width: 780px;
+      margin: 6px auto;
+      background: linear-gradient(155deg, var(--c-bg) 0%, #1a1523 100%);
+      border: 1px solid var(--c-border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    .w-head { text-align: center; margin-bottom: 14px; border-bottom: 1px solid var(--c-border); padding-bottom: 10px; }
+    .w-title { font-size: 18px; font-weight: 700; color: var(--c-primary-strong); letter-spacing: 2px; }
+    .w-sub { font-size: 12px; color: var(--c-muted); margin-top: 3px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .opt-card {
+      background: var(--c-surface);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .opt-card.active { border-color: var(--c-primary); background: rgba(216, 181, 102, 0.14); }
+    .opt-title { font-weight: 700; color: var(--c-primary-strong); font-size: 13px; margin-bottom: 2px; }
+    .opt-desc { font-size: 11px; color: var(--c-muted); }
+    .sec-label { font-size: 12px; font-weight: 700; color: var(--c-primary); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
+    .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--c-muted); margin-bottom: 4px; }
+    .input {
+      width: 100%; padding: 7px 10px; border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: var(--c-elevated);
+      color: var(--c-text); font-size: 12px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .btn-primary {
+      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--c-border);
+      background: linear-gradient(90deg, #c9a24d, #e0bc6c); color: #121018;
+      font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status-msg { font-size: 12px; color: var(--c-success); }
+  </style>
+</head>
+<body>
+  <div class="wizard-card">
+    <div class="w-head">
+      <div class="w-title"><i class="fa-solid fa-crown"></i> 女帝·男色经济模拟器 · 入局配置</div>
+      <div class="w-sub">无固定首发 NPC ｜ 配置将直接写入 MVU 第 0 楼变量，并可一键调用 API 动态生成首批角色</div>
+    </div>
+
+    <div class="sec-label"><i class="fa-solid fa-masks-theater"></i> 1. 选择开局身份路线</div>
+    <div class="grid-3" id="route-group">
+      <div class="opt-card active" data-val="双栖">
+        <div class="opt-title">双栖并行（推荐）</div>
+        <div class="opt-desc">自家开店当老板 + 匿名去竞品会所当大主顾暗访挖角</div>
+      </div>
+      <div class="opt-card" data-val="主顾">
+        <div class="opt-title">纯主顾（顶级金主）</div>
+        <div class="opt-desc">不操心房租排班，专注点牌、包场、私约与雄竞修罗场</div>
+      </div>
+      <div class="opt-card" data-val="老板">
+        <div class="opt-title">纯老板（创业起盘）</div>
+        <div class="opt-desc">盘店招人、医美包装、打商战，打造临川男色帝国</div>
+      </div>
+    </div>
+
+    <div class="sec-label"><i class="fa-solid fa-coins"></i> 2. 选择出身与初始资金</div>
+    <div class="grid-5" id="family-group">
+      <div class="opt-card" data-val="贫民"><div class="opt-title">贫民</div><div class="opt-desc">¥0 起步</div></div>
+      <div class="opt-card" data-val="普通家庭"><div class="opt-title">普通家庭</div><div class="opt-desc">¥50,000</div></div>
+      <div class="opt-card active" data-val="中产家庭"><div class="opt-title">中产家庭</div><div class="opt-desc">¥500,000</div></div>
+      <div class="opt-card" data-val="富裕家庭"><div class="opt-title">富裕家庭</div><div class="opt-desc">¥5,000,000</div></div>
+      <div class="opt-card" data-val="豪门"><div class="opt-title">豪门</div><div class="opt-desc">¥30,000,000</div></div>
+    </div>
+
+    <div id="shop-config-box">
+      <div class="sec-label"><i class="fa-solid fa-store"></i> 3. 自有首店设置（双栖 / 老板路线）</div>
+      <div class="row-2">
+        <div class="field">
+          <label>店铺名称</label>
+          <input id="w-shop-name" class="input" placeholder="如：夜色未央 / 留白咖啡（留空亦可）" />
+        </div>
+        <div class="field">
+          <label>所在商圈</label>
+          <select id="w-district" class="input">
+            <option value="城西老城区">城西老城区（月租 ¥5,000）</option>
+            <option value="大学城">大学城（月租 ¥12,000）</option>
+            <option value="滨江商圈">滨江商圈（月租 ¥35,000）</option>
+            <option value="临川CBD">临川CBD（月租 ¥80,000）</option>
+            <option value="顶级街区">顶级街区（月租 ¥200,000）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>主打业态（五大类32种任选）</label>
+          <select id="w-format" class="input">
+            <optgroup label="陪伴社交类">
+              <option value="男仆咖啡">男仆咖啡</option>
+              <option value="男模会所">男模会所</option>
+              <option value="牛郎店">牛郎店</option>
+              <option value="陪聊工作室">陪聊工作室</option>
+              <option value="限时恋人工作室">限时恋人工作室</option>
+              <option value="男性SPA">男性SPA</option>
+              <option value="高端会所">高端会所</option>
+            </optgroup>
+            <optgroup label="直播内容类">
+              <option value="直播公会">直播公会</option>
+              <option value="团播基地">团播基地</option>
+              <option value="个播工作室">个播工作室</option>
+            </optgroup>
+            <optgroup label="演艺偶像类">
+              <option value="地偶剧场">地偶剧场</option>
+              <option value="音乐酒吧">音乐酒吧</option>
+              <option value="男团运营">男团运营</option>
+            </optgroup>
+            <optgroup label="沉浸娱乐类">
+              <option value="剧本杀店">剧本杀店（恋陪本）</option>
+              <option value="沉浸式剧场">沉浸式剧场</option>
+            </optgroup>
+            <optgroup label="服务实体类">
+              <option value="执事咖啡">执事咖啡</option>
+              <option value="健身私教">健身私教</option>
+              <option value="高定买手店">高定买手店</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label"><i class="fa-solid fa-wand-magic-sparkles"></i> 4. 男色偏好与首发 NPC 动态生成</div>
+    <div class="row-2">
+      <div class="field">
+        <label>偏好的男模类型 / 雷点</label>
+        <input id="w-pref" class="input" value="高反差、有野心或有故事感、不油腻" />
+      </div>
+      <div class="field">
+        <label>API 生成通道</label>
+        <select id="w-api-mode" class="input">
+          <option value="tavern_native">酒馆原生 generateRaw（推荐 · 零密钥）</option>
+          <option value="byok_session">自定义接口（仅存当前浏览器 sessionStorage）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="status-msg" id="w-status">亦可不点按钮，直接在下方输入框发送你的选择由 AI 接管开局。</div>
+      <button class="btn-primary" id="btn-confirm-start">
+        <i class="fa-solid fa-play"></i> 保存配置并 API 动态生成首发 NPC
+      </button>
+    </div>
+  </div>
+
+  <script type="module">
+    let selectedMode = '双栖';
+    let selectedFamily = '中产家庭';
+
+    function bindGroup(id, onPick) {
+      $(`#${id} .opt-card`).on('click', function () {
+        $(`#${id} .opt-card`).removeClass('active');
+        $(this).addClass('active');
+        onPick($(this).data('val'));
+      });
+    }
+
+    async function init() {
+      bindGroup('route-group', val => {
+        selectedMode = val;
+        $('#shop-config-box').toggle(val !== '主顾');
+      });
+      bindGroup('family-group', val => { selectedFamily = val; });
+
+      await waitGlobalInitialized('Mvu');
+      const vars = typeof getAllVariables === 'function' ? getAllVariables() : null;
+      const curMode = vars?.stat_data?.主角?.身份模式;
+      if (curMode) {
+        selectedMode = curMode;
+        $(`#route-group .opt-card`).removeClass('active');
+        $(`#route-group .opt-card[data-val="${curMode}"]`).addClass('active');
+        $('#shop-config-box').toggle(curMode !== '主顾');
+      }
+
+      $('#btn-confirm-start').on('click', async function () {
+        const host = window.parent || window;
+        if (typeof host.nanseApplyIntroConfig !== 'function' || typeof host.nanseGenerateNpcs !== 'function') {
+          $('#w-status').text('未检测到桥接脚本，请确认角色卡内嵌的 3 个酒馆助手脚本均已启用。');
+          return;
+        }
+        $(this).prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> 正在写入变量并生成首发角色...');
+        try {
+          const s = await host.nanseApplyIntroConfig({
+            mode: selectedMode,
+            family: selectedFamily,
+            shopName: $('#w-shop-name').val(),
+            district: $('#w-district').val(),
+            format: $('#w-format').val(),
+            preference: $('#w-pref').val(),
+          });
+          const added = await host.nanseGenerateNpcs({
+            preference: $('#w-pref').val(),
+            venueHint: s.世界?.当前地点 || '临川市',
+            count: 3,
+            mode: $('#w-api-mode').val(),
+            messageId: 0,
+          });
+          const names = Object.keys(added).join('、');
+          $('#w-status').text(`已完成配置！已动态生成首批角色：${names}。现在直接在下方发消息即可开演！`);
+        } catch (err) {
+          $('#w-status').text('执行出错：' + (err?.message || err));
+        } finally {
+          $(this).prop('disabled', false).html('<i class="fa-solid fa-check"></i> 重新配置 / 追加生成角色');
+        }
+      });
+    }
+
+    $(errorCatched ? errorCatched(init) : init);
+  </script>
+</body>
+</html>
