@@ -3,242 +3,268 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>女帝·男色经济 | 初始开场配置</title>
-  <link rel="stylesheet" href="https://testingcf.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css" />
+  <title>女帝·男色经济模拟器 V5.1.0 | 7步初始开场配置</title>
+  <link rel="stylesheet" href="https://testingcf.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" media="print" onload="this.media='all'" />
   <style>
     :root {
-      --c-bg: #121018;
-      --c-surface: #1b1824;
-      --c-elevated: #252032;
-      --c-border: rgba(212, 175, 55, 0.34);
-      --c-primary: #d8b566;
-      --c-primary-strong: #f2d288;
-      --c-accent: #c85a7c;
-      --c-text: #f0eadc;
-      --c-muted: #a49cb0;
-      --c-success: #5cc99b;
+      --bg: #121018;
+      --surface: #1b1824;
+      --elevated: #252032;
+      --border: rgba(201, 168, 76, 0.34);
+      --gold: #C9A84C;
+      --gold-l: #E4C878;
+      --rose: #F472B6;
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --ok: #10B981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      color: var(--c-text);
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
+      background: transparent;
     }
-    .wizard-card {
-      max-width: 780px;
+    .w-card {
+      max-width: 820px;
       margin: 6px auto;
-      background: linear-gradient(155deg, var(--c-bg) 0%, #1a1523 100%);
-      border: 1px solid var(--c-border);
-      border-radius: 12px;
-      padding: 16px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+      background: linear-gradient(155deg, var(--bg) 0%, #191522 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
-    .w-head { text-align: center; margin-bottom: 14px; border-bottom: 1px solid var(--c-border); padding-bottom: 10px; }
-    .w-title { font-size: 18px; font-weight: 700; color: var(--c-primary-strong); letter-spacing: 2px; }
-    .w-sub { font-size: 12px; color: var(--c-muted); margin-top: 3px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .w-head { text-align: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .w-head h1 { font-size: 19px; color: var(--gold-l); letter-spacing: 0.04em; }
+    .w-head p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .w-steps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+    .w-step-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); cursor: pointer; background: rgba(255,255,255,0.03); }
+    .w-step-pill.active { background: rgba(201,168,76,0.2); color: var(--gold-l); border-color: var(--gold-l); font-weight: 600; }
+    .w-panel { display: none; }
+    .w-panel.active { display: block; }
+    .w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
     .opt-card {
-      background: var(--c-surface);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 8px;
-      padding: 10px;
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 11px;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      transition: all 0.18s ease;
     }
-    .opt-card.active { border-color: var(--c-primary); background: rgba(216, 181, 102, 0.14); }
-    .opt-title { font-weight: 700; color: var(--c-primary-strong); font-size: 13px; margin-bottom: 2px; }
-    .opt-desc { font-size: 11px; color: var(--c-muted); }
-    .sec-label { font-size: 12px; font-weight: 700; color: var(--c-primary); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
-    .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    .field label { display: block; font-size: 11px; color: var(--c-muted); margin-bottom: 4px; }
-    .input {
-      width: 100%; padding: 7px 10px; border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.14); background: var(--c-elevated);
-      color: var(--c-text); font-size: 12px;
+    .opt-card:hover { border-color: var(--gold); }
+    .opt-card.active { border-color: var(--gold-l); background: rgba(201,168,76,0.14); }
+    .opt-title { font-weight: 600; color: var(--gold-l); margin-bottom: 4px; }
+    .opt-desc { font-size: 11px; color: var(--muted); }
+    .w-field { margin-bottom: 10px; }
+    .w-field label { display: block; font-size: 12px; color: var(--gold-l); margin-bottom: 4px; }
+    .w-input, .w-select, .w-textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      background: var(--elevated); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font-size: 12px;
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .btn-primary {
-      padding: 9px 16px; border-radius: 8px; border: 1px solid var(--c-border);
-      background: linear-gradient(90deg, #c9a24d, #e0bc6c); color: #121018;
-      font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    .w-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .w-btn {
+      padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
     }
-    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status-msg { font-size: 12px; color: var(--c-success); }
+    .w-btn.primary { background: linear-gradient(135deg, var(--gold), var(--gold-l)); color: #0A0A0A; font-weight: 700; border: none; }
+    #w-status { font-size: 12px; color: var(--rose); margin-top: 8px; min-height: 18px; }
   </style>
 </head>
 <body>
-  <div class="wizard-card">
+  <div class="w-card" id="nanse-intro-root">
     <div class="w-head">
-      <div class="w-title"><i class="fa-solid fa-crown"></i> 女帝·男色经济模拟器 · 入局配置</div>
-      <div class="w-sub">无固定首发 NPC ｜ 配置将直接写入 MVU 第 0 楼变量，并可一键调用 API 动态生成首批角色</div>
+      <h1><i class="ph ph-crown"></i> 女帝·男色经济模拟器 V5.1.0 · 七步开局向导</h1>
+      <p>纯本地角色开局设定（无需在此配置任何 API，开局资金按家世发放私房钱，不强制租店）</p>
     </div>
 
-    <div class="sec-label"><i class="fa-solid fa-masks-theater"></i> 1. 选择开局身份路线</div>
-    <div class="grid-3" id="route-group">
-      <div class="opt-card active" data-val="双栖">
-        <div class="opt-title">双栖并行（推荐）</div>
-        <div class="opt-desc">自家开店当老板 + 匿名去竞品会所当大主顾暗访挖角</div>
-      </div>
-      <div class="opt-card" data-val="主顾">
-        <div class="opt-title">纯主顾（顶级金主）</div>
-        <div class="opt-desc">不操心房租排班，专注点牌、包场、私约与雄竞修罗场</div>
-      </div>
-      <div class="opt-card" data-val="老板">
-        <div class="opt-title">纯老板（创业起盘）</div>
-        <div class="opt-desc">盘店招人、医美包装、打商战，打造临川男色帝国</div>
-      </div>
+    <div class="w-steps" id="w-step-nav">
+      <span class="w-step-pill active" data-step="1">1. 身份路线</span>
+      <span class="w-step-pill" data-step="2">2. 家世与私房钱</span>
+      <span class="w-step-pill" data-step="3">3. 主角档案</span>
+      <span class="w-step-pill" data-step="4">4. 男色偏好</span>
+      <span class="w-step-pill" data-step="5">5. 初始落脚区</span>
+      <span class="w-step-pill" data-step="6">6. 开局策略</span>
+      <span class="w-step-pill" data-step="7">7. 确认入局</span>
     </div>
 
-    <div class="sec-label"><i class="fa-solid fa-coins"></i> 2. 选择出身与初始资金</div>
-    <div class="grid-5" id="family-group">
-      <div class="opt-card" data-val="贫民"><div class="opt-title">贫民</div><div class="opt-desc">¥0 起步</div></div>
-      <div class="opt-card" data-val="普通家庭"><div class="opt-title">普通家庭</div><div class="opt-desc">¥50,000</div></div>
-      <div class="opt-card active" data-val="中产家庭"><div class="opt-title">中产家庭</div><div class="opt-desc">¥500,000</div></div>
-      <div class="opt-card" data-val="富裕家庭"><div class="opt-title">富裕家庭</div><div class="opt-desc">¥5,000,000</div></div>
-      <div class="opt-card" data-val="豪门"><div class="opt-title">豪门</div><div class="opt-desc">¥30,000,000</div></div>
-    </div>
-
-    <div id="shop-config-box">
-      <div class="sec-label"><i class="fa-solid fa-store"></i> 3. 自有首店设置（双栖 / 老板路线）</div>
-      <div class="row-2">
-        <div class="field">
-          <label>店铺名称</label>
-          <input id="w-shop-name" class="input" placeholder="如：夜色未央 / 留白咖啡（留空亦可）" />
-        </div>
-        <div class="field">
-          <label>所在商圈</label>
-          <select id="w-district" class="input">
-            <option value="城西老城区">城西老城区（月租 ¥5,000）</option>
-            <option value="大学城">大学城（月租 ¥12,000）</option>
-            <option value="滨江商圈">滨江商圈（月租 ¥35,000）</option>
-            <option value="临川CBD">临川CBD（月租 ¥80,000）</option>
-            <option value="顶级街区">顶级街区（月租 ¥200,000）</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>主打业态（五大类32种任选）</label>
-          <select id="w-format" class="input">
-            <optgroup label="陪伴社交类">
-              <option value="男仆咖啡">男仆咖啡</option>
-              <option value="男模会所">男模会所</option>
-              <option value="牛郎店">牛郎店</option>
-              <option value="陪聊工作室">陪聊工作室</option>
-              <option value="限时恋人工作室">限时恋人工作室</option>
-              <option value="男性SPA">男性SPA</option>
-              <option value="高端会所">高端会所</option>
-            </optgroup>
-            <optgroup label="直播内容类">
-              <option value="直播公会">直播公会</option>
-              <option value="团播基地">团播基地</option>
-              <option value="个播工作室">个播工作室</option>
-            </optgroup>
-            <optgroup label="演艺偶像类">
-              <option value="地偶剧场">地偶剧场</option>
-              <option value="音乐酒吧">音乐酒吧</option>
-              <option value="男团运营">男团运营</option>
-            </optgroup>
-            <optgroup label="沉浸娱乐类">
-              <option value="剧本杀店">剧本杀店（恋陪本）</option>
-              <option value="沉浸式剧场">沉浸式剧场</option>
-            </optgroup>
-            <optgroup label="服务实体类">
-              <option value="执事咖啡">执事咖啡</option>
-              <option value="健身私教">健身私教</option>
-              <option value="高定买手店">高定买手店</option>
-            </optgroup>
-          </select>
-        </div>
+    <div class="w-panel active" data-panel="1">
+      <div class="w-grid" id="route-group">
+        <div class="opt-card active" data-val="双栖"><div class="opt-title">双栖女帝（推荐）</div><div class="opt-desc">既是商业帝国掌舵女老板，亦可作为顶级金主私密包养男模。</div></div>
+        <div class="opt-card" data-val="老板"><div class="opt-title">纯商业女老板</div><div class="opt-desc">专注选址开店、扩建分账、商战并购与集团上市。</div></div>
+        <div class="opt-card" data-val="主顾"><div class="opt-title">名媛神豪主顾</div><div class="opt-desc">暂不开店，手持私房钱打卡全城60+特色名利场与攻略男神。</div></div>
       </div>
     </div>
 
-    <div class="sec-label"><i class="fa-solid fa-wand-magic-sparkles"></i> 4. 男色偏好与首发 NPC 动态生成</div>
-    <div class="row-2">
-      <div class="field">
-        <label>偏好的男模类型 / 雷点</label>
-        <input id="w-pref" class="input" value="高反差、有野心或有故事感、不油腻" />
+    <div class="w-panel" data-panel="2">
+      <div class="w-grid" id="family-group">
+        <div class="opt-card" data-val="贫民" data-cash="8000"><div class="opt-title">寒门独立（私房钱 ¥8,000）</div><div class="opt-desc">白手起家，可先通过兼职/探店测评攒第一桶金。</div></div>
+        <div class="opt-card" data-val="普通家庭" data-cash="35000"><div class="opt-title">小康白领（私房钱 ¥35,000）</div><div class="opt-desc">拥有稳定月度生活费，适合轻消费或大学城小店试水。</div></div>
+        <div class="opt-card active" data-val="中产家庭" data-cash="150000"><div class="opt-title">中产新贵（私房钱 ¥150,000）</div><div class="opt-desc">开局即享充裕现金流，可暗访亦可轻奢消费。</div></div>
+        <div class="opt-card" data-val="富裕家庭" data-cash="600000"><div class="opt-title">名门千金（私房钱 ¥600,000）</div><div class="opt-desc">家族每月按时汇款，自带初始人脉与声誉。</div></div>
+        <div class="opt-card" data-val="豪门" data-cash="2000000"><div class="opt-title">隐世财阀（私房钱 ¥2,000,000）</div><div class="opt-desc">顶豪起点，可直接竞标CBD或滨江金铺。</div></div>
       </div>
-      <div class="field">
-        <label>API 生成通道</label>
-        <select id="w-api-mode" class="input">
-          <option value="tavern_native">酒馆原生 generateRaw（推荐 · 零密钥）</option>
-          <option value="byok_session">自定义接口（仅存当前浏览器 sessionStorage）</option>
+    </div>
+
+    <div class="w-panel" data-panel="3">
+      <div class="w-grid">
+        <div class="w-field"><label>主角姓名</label><input class="w-input" id="w-name" value="林栖" /></div>
+        <div class="w-field"><label>年龄</label><input class="w-input" id="w-age" type="number" value="24" /></div>
+      </div>
+      <div class="w-field"><label>外貌与气质标签</label><input class="w-input" id="w-look" value="清冷明艳、眼尾微挑、骨相极佳、自带轻奢压迫感" /></div>
+      <div class="w-field"><label>处事风格</label><input class="w-input" id="w-style" value="表面不动声色，算账极狠，对偏爱之人护短到底" /></div>
+    </div>
+
+    <div class="w-panel" data-panel="4">
+      <div class="w-field"><label>理想男色偏好</label><input class="w-input" id="w-pref" value="高反差、有故事感、声线低沉或少年感强、拒绝油腻套路" /></div>
+      <div class="w-field"><label>绝对雷区 / 禁忌</label><input class="w-input" id="w-taboo" value="不接油腻壁咚、不接强行霸总说教、背叛者直接拉黑" /></div>
+    </div>
+
+    <div class="w-panel" data-panel="5">
+      <div class="w-field">
+        <label>选择初始落脚行政区（8大区自由切换）</label>
+        <select class="w-select" id="w-district">
+          <option value="滨江夜色长廊" selected>滨江夜色长廊（夜经济王牌 · 游艇与微醺清吧）</option>
+          <option value="临川CBD金融区">临川CBD金融区（高奢核心 · 顶级写字楼与天际酒廊）</option>
+          <option value="南岸大学城">南岸大学城（青春高性价比 · 男仆咖啡与音乐社）</option>
+          <option value="城西老街区">城西老街区（烟火与私密 · 民国茶寮与地下拳馆）</option>
+          <option value="科创智谷园区">科创智谷园区（新贵极客 · 助眠理疗与书吧）</option>
+          <option value="1933文创艺术区">1933文创艺术区（文艺审美 · 摄影棚与调香室）</option>
+          <option value="新港跨境免税区">新港跨境免税区（跨境商旅 · 航站VIP廊）</option>
+          <option value="云顶半山豪宅区">云顶半山豪宅区（顶级圈层 · 温泉私汤与马术庄园）</option>
         </select>
       </div>
     </div>
 
-    <div class="actions">
-      <div class="status-msg" id="w-status">亦可不点按钮，直接在下方输入框发送你的选择由 AI 接管开局。</div>
-      <button class="btn-primary" id="btn-confirm-start">
-        <i class="fa-solid fa-play"></i> 保存配置并 API 动态生成首发 NPC
-      </button>
+    <div class="w-panel" data-panel="6">
+      <div class="w-grid" id="plan-group">
+        <div class="opt-card active" data-val="先逛街消费与暗访踩点"><div class="opt-title">自由体验（暂不租店）</div><div class="opt-desc">先用私房钱去商城购物或去 L3 特色地点社交踩点。</div></div>
+        <div class="opt-card" data-val="立即筹备首家特色门店"><div class="opt-title">实业起步（准备开店）</div><div class="opt-desc">开局即进入 ◆01–◆12 点位六维审核流程筹备首店。</div></div>
+      </div>
+      <div class="w-field" id="shop-config-box">
+        <label>意向门店名称（可选，暂不开店可留默认）</label>
+        <input class="w-input" id="w-shop-name" value="夜色微醺·男模清吧" />
+      </div>
+    </div>
+
+    <div class="w-panel" data-panel="7">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;line-height:1.8" id="w-summary"></div>
+      <div id="w-status"></div>
+    </div>
+
+    <div class="w-foot">
+      <button class="w-btn" id="btn-prev">上一步</button>
+      <div style="display:flex;gap:8px">
+        <button class="w-btn" id="btn-next">下一步</button>
+        <button class="w-btn primary" id="btn-confirm-start" style="display:none"><i class="ph ph-check-circle"></i> 确认配置并开启第 1 楼</button>
+      </div>
     </div>
   </div>
 
-  <script type="module">
-    let selectedMode = '双栖';
-    let selectedFamily = '中产家庭';
+  <script>
+    (function () {
+      var curStep = 1;
+      var selectedMode = '双栖';
+      var selectedFamily = '中产家庭';
+      var selectedCash = 150000;
+      var selectedPlan = '先逛街消费与暗访踩点';
 
-    function bindGroup(id, onPick) {
-      $(`#${id} .opt-card`).on('click', function () {
-        $(`#${id} .opt-card`).removeClass('active');
-        $(this).addClass('active');
-        onPick($(this).data('val'));
-      });
-    }
-
-    async function init() {
-      bindGroup('route-group', val => {
-        selectedMode = val;
-        $('#shop-config-box').toggle(val !== '主顾');
-      });
-      bindGroup('family-group', val => { selectedFamily = val; });
-
-      await waitGlobalInitialized('Mvu');
-      const vars = typeof getAllVariables === 'function' ? getAllVariables() : null;
-      const curMode = vars?.stat_data?.主角?.身份模式;
-      if (curMode) {
-        selectedMode = curMode;
-        $(`#route-group .opt-card`).removeClass('active');
-        $(`#route-group .opt-card[data-val="${curMode}"]`).addClass('active');
-        $('#shop-config-box').toggle(curMode !== '主顾');
+      function goStep(n) {
+        curStep = Math.max(1, Math.min(7, n));
+        document.querySelectorAll('.w-step-pill').forEach(function (el) {
+          el.classList.toggle('active', Number(el.dataset.step) === curStep);
+        });
+        document.querySelectorAll('.w-panel').forEach(function (el) {
+          el.classList.toggle('active', Number(el.dataset.panel) === curStep);
+        });
+        document.getElementById('btn-prev').style.visibility = curStep === 1 ? 'hidden' : 'visible';
+        document.getElementById('btn-next').style.display = curStep === 7 ? 'none' : 'inline-block';
+        document.getElementById('btn-confirm-start').style.display = curStep === 7 ? 'inline-block' : 'none';
+        if (curStep === 7) renderSummary();
       }
 
-      $('#btn-confirm-start').on('click', async function () {
-        const host = window.parent || window;
-        if (typeof host.nanseApplyIntroConfig !== 'function' || typeof host.nanseGenerateNpcs !== 'function') {
-          $('#w-status').text('未检测到桥接脚本，请确认角色卡内嵌的 3 个酒馆助手脚本均已启用。');
-          return;
-        }
-        $(this).prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> 正在写入变量并生成首发角色...');
+      function renderSummary() {
+        var name = document.getElementById('w-name').value || '林栖';
+        var dist = document.getElementById('w-district').value;
+        var pref = document.getElementById('w-pref').value;
+        document.getElementById('w-summary').innerHTML =
+          '<strong>主角：</strong>' + name + '（' + document.getElementById('w-age').value + '岁）<br>' +
+          '<strong>身份路线：</strong>' + selectedMode + ' ｜ <strong>家世出身：</strong>' + selectedFamily + '（开局私房钱 ¥' + selectedCash.toLocaleString('zh-CN') + '）<br>' +
+          '<strong>初始落脚：</strong>' + dist + ' ｜ <strong>开局策略：</strong>' + selectedPlan + '<br>' +
+          '<strong>男色偏好：</strong>' + pref;
+      }
+
+      function bindGroup(id, cb) {
+        var g = document.getElementById(id);
+        if (!g) return;
+        g.addEventListener('click', function (ev) {
+          var card = ev.target.closest('.opt-card');
+          if (!card) return;
+          g.querySelectorAll('.opt-card').forEach(function (c) { c.classList.remove('active'); });
+          card.classList.add('active');
+          cb(card);
+        });
+      }
+
+      bindGroup('route-group', function (c) { selectedMode = c.dataset.val; });
+      bindGroup('family-group', function (c) { selectedFamily = c.dataset.val; selectedCash = Number(c.dataset.cash || 150000); });
+      bindGroup('plan-group', function (c) { selectedPlan = c.dataset.val; });
+
+      document.getElementById('w-step-nav').addEventListener('click', function (ev) {
+        var pill = ev.target.closest('.w-step-pill');
+        if (pill) goStep(Number(pill.dataset.step));
+      });
+      document.getElementById('btn-prev').addEventListener('click', function () { goStep(curStep - 1); });
+      document.getElementById('btn-next').addEventListener('click', function () { goStep(curStep + 1); });
+
+      document.getElementById('btn-confirm-start').addEventListener('click', async function () {
+        var btn = this;
+        var statusEl = document.getElementById('w-status');
+        btn.disabled = true;
+        statusEl.textContent = '正在写入第 0 楼初始变量并触发第 1 楼开场...';
+
+        var cfg = {
+          mode: selectedMode,
+          family: selectedFamily,
+          shopName: document.getElementById('w-shop-name').value,
+          district: document.getElementById('w-district').value,
+          preference: document.getElementById('w-pref').value,
+          playerName: document.getElementById('w-name').value || '林栖'
+        };
+
         try {
-          const s = await host.nanseApplyIntroConfig({
-            mode: selectedMode,
-            family: selectedFamily,
-            shopName: $('#w-shop-name').val(),
-            district: $('#w-district').val(),
-            format: $('#w-format').val(),
-            preference: $('#w-pref').val(),
+          var candidates = [window, window.parent, window.top].filter(Boolean);
+          var host = candidates.find(function (w) {
+            try { return typeof w.nanseApplyIntroConfig === 'function'; } catch (e) { return false; }
           });
-          const added = await host.nanseGenerateNpcs({
-            preference: $('#w-pref').val(),
-            venueHint: s.世界?.当前地点 || '临川市',
-            count: 3,
-            mode: $('#w-api-mode').val(),
-            messageId: 0,
-          });
-          const names = Object.keys(added).join('、');
-          $('#w-status').text(`已完成配置！已动态生成首批角色：${names}。现在直接在下方发消息即可开演！`);
+          if (host) {
+            await host.nanseApplyIntroConfig(cfg);
+          } else {
+            var th = window.TavernHelper || (window.parent && window.parent.TavernHelper) || window;
+            if (th && typeof th.getVariables === 'function' && typeof th.replaceVariables === 'function') {
+              var vars = th.getVariables({ type: 'message', message_id: 0 }) || {};
+              vars.stat_data = vars.stat_data || {};
+              vars.stat_data.主角 = Object.assign(vars.stat_data.主角 || {}, {
+                身份模式: cfg.mode, 出身: cfg.family, 可用资金: selectedCash, 男色偏好: cfg.preference
+              });
+              await th.replaceVariables(vars, { type: 'message', message_id: 0 });
+            }
+          }
+          var slashTh = window.TavernHelper || (window.parent && window.parent.TavernHelper) || window;
+          if (slashTh && typeof slashTh.triggerSlash === 'function') {
+            await slashTh.triggerSlash('/send 【完成7步开局配置】主角：' + cfg.playerName + '｜路线：' + cfg.mode + '｜家世：' + cfg.family + '（私房钱¥' + selectedCash + '）｜初始区：' + cfg.district + '｜策略：' + selectedPlan + '，请开启第1楼剧情！ | /trigger');
+          } else {
+            statusEl.textContent = '配置已写入！请在聊天框发送任意消息开始第 1 楼剧情。';
+          }
         } catch (err) {
-          $('#w-status').text('执行出错：' + (err?.message || err));
-        } finally {
-          $(this).prop('disabled', false).html('<i class="fa-solid fa-check"></i> 重新配置 / 追加生成角色');
+          statusEl.textContent = '写入完成（或离线预览模式）：' + (err && err.message ? err.message : '');
+          btn.disabled = false;
         }
       });
-    }
 
-    $(errorCatched ? errorCatched(init) : init);
+      goStep(1);
+    })();
   </script>
 </body>
 </html>

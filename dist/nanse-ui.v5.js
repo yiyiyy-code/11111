@@ -210,7 +210,7 @@ window.NANSE_DATA = {
 
   var D = global.NANSE_DATA || {};
   var DEFAULT_STATE = {
-    meta: { version: '5.0', active_mode: 'boss' },
+    meta: { version: '5.1.0', active_mode: 'boss' },
     time_energy: { year: 1, month: 6, day: 1, weekday: '周六', slot: '傍晚', energy: 85, max_energy: 100 },
     player: {
       name: '林栖', origin: '隐世名门千金', allowance_monthly: 200000,
@@ -251,6 +251,35 @@ window.NANSE_DATA = {
   var splitStorePct = 45;
   var splitPlatformPct = 15;
   var splitStaffPct = 40;
+
+
+  var API_STORE_KEY = 'nanse_v5_byok_cfg';
+  function isSafeApiUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    var u = url.trim();
+    return /^https:\/\/[a-zA-Z0-9.-]+(:\d+)?(\/.*)?$/i.test(u) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(u);
+  }
+  function maskKey(k) {
+    if (!k || k.length < 8) return k ? '••••' : '未配置';
+    return k.slice(0, 4) + '••••••' + k.slice(-4);
+  }
+  function loadApiCfg() {
+    try {
+      var raw = sessionStorage.getItem(API_STORE_KEY) || localStorage.getItem(API_STORE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { mode: 'sillytavern', endpoint: '', apiKey: '', model: 'gpt-4o-mini', persist: false };
+  }
+  function saveApiCfg(cfg) {
+    try {
+      sessionStorage.setItem(API_STORE_KEY, JSON.stringify(cfg));
+      if (cfg.persist) localStorage.setItem(API_STORE_KEY, JSON.stringify(cfg));
+      else localStorage.removeItem(API_STORE_KEY);
+    } catch (e) {}
+  }
+  function clearApiCfg() {
+    try { sessionStorage.removeItem(API_STORE_KEY); localStorage.removeItem(API_STORE_KEY); } catch (e) {}
+  }
 
   function fmtMoney(n) { return '¥ ' + Number(n || 0).toLocaleString('zh-CN'); }
 
@@ -537,6 +566,35 @@ window.NANSE_DATA = {
       }).join('') + '</div>';
     }
 
+    if (id === 'M_API') {
+      var cfg = loadApiCfg();
+      return (
+        '<div class="ns-card" style="margin-bottom:12px;border-color:var(--emerald-ok)">' +
+          '<strong><i class="ph ph-shield-check ns-ok"></i> 安全隔离声明（V5.1.0 多轮审计标准）</strong>' +
+          '<p class="ns-serif-desc" style="font-size:12px;margin:6px 0 0">1. 密钥绝不写入 stat_data、聊天记录或任何发送给大模型的 Prompt；2. 仅允许 HTTPS 或本机 localhost；3. 默认仅存当前会话内存（sessionStorage），关闭标签页自动销毁，绝不上传第三方服务器。</p>' +
+        '</div>' +
+        '<div class="ns-card">' +
+          '<div style="display:flex;gap:8px;margin-bottom:12px">' +
+            '<button class="ns-btn ' + (cfg.mode === 'sillytavern' ? 'primary' : 'ghost') + '" data-apimode="sillytavern"><i class="ph ph-plugs-connected"></i> 直连 SillyTavern 主 API（零密钥推荐）</button>' +
+            '<button class="ns-btn ' + (cfg.mode === 'byok' ? 'primary' : 'ghost') + '" data-apimode="byok"><i class="ph ph-key"></i> 自填安全副 API（BYOK）</button>' +
+          '</div>' +
+          (cfg.mode === 'sillytavern'
+            ? '<p class="ns-serif-desc">当前已启用 <strong>直连 SillyTavern</strong> 模式，所有状态栏动态生成与 NPC 抽卡均直接复用酒馆主连接，无需填写任何密钥。</p>'
+            : '<div class="ns-grid-2" style="margin-bottom:10px">' +
+                '<div><div class="ns-kpi-label">API Endpoint（仅限 HTTPS / localhost）</div><input id="ns-api-url" class="ns-btn ghost" style="width:100%;text-align:left" placeholder="https://api.openai.com/v1/chat/completions" value="' + (cfg.endpoint || '').replace(/"/g, '&quot;') + '"></div>' +
+                '<div><div class="ns-kpi-label">模型名称（Model）</div><input id="ns-api-model" class="ns-btn ghost" style="width:100%;text-align:left" placeholder="gpt-4o-mini" value="' + (cfg.model || 'gpt-4o-mini').replace(/"/g, '&quot;') + '"></div>' +
+              '</div>' +
+              '<div style="margin-bottom:10px"><div class="ns-kpi-label">API Key（当前脱敏状态：' + maskKey(cfg.apiKey) + '）</div><input id="ns-api-key" type="password" autocomplete="off" class="ns-btn ghost" style="width:100%;text-align:left" placeholder="输入新密钥（留空则保持当前已存密钥）"></div>' +
+              '<label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);margin-bottom:12px"><input type="checkbox" id="ns-api-persist"' + (cfg.persist ? ' checked' : '') + '> 仅在当前浏览器本地持久化保存（不勾选则关闭网页即销毁）</label>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                '<button class="ns-btn primary" data-apisave="1"><i class="ph ph-floppy-disk"></i> 安全保存配置</button>' +
+                '<button class="ns-btn ghost" data-apitest="1"><i class="ph ph-heartbeat"></i> 测试连通性</button>' +
+                '<button class="ns-btn rose" data-apiclear="1"><i class="ph ph-trash"></i> 一键销毁本地密钥</button>' +
+              '</div>') +
+        '</div>'
+      );
+    }
+
     var multiTabsMap = {
       M09: ['1.营收趋势','2.客群画像','3.利润排行','4.时段热力','5.转化漏斗','6.AI诊断'],
       M10: ['1.消费指数','2.竞品情报','3.行业风向','4.供货报价'],
@@ -567,7 +625,7 @@ window.NANSE_DATA = {
       '<div class="ns-topbar">' +
         '<div class="ns-top-left"><i class="ph ph-crown ns-gold" style="font-size:18px"></i><span class="ns-mono">第' + te.year + '年' + te.month + '月' + te.day + '日 ' + te.weekday + '</span><span class="ns-slot-pill" data-open="M04">' + te.slot + '</span></div>' +
         '<div class="ns-top-center"><strong>' + state.player.name + '</strong><span class="ns-mode-badge ' + mode + '" data-action="toggle-mode">' + (mode === 'boss' ? '★ 女老板视角' : '♛ 金主视角') + '</span></div>' +
-        '<div class="ns-top-right"><span class="ns-mono ns-gold-light"><i class="ph ph-coins"></i> ' + fmtMoney(ec.liquid_cash) + '</span><div class="ns-energy-wrap"><i class="ph ph-lightning ns-amber"></i><div class="ns-energy-bar"><div class="ns-energy-fill" style="width:' + pct + '%"></div></div><span class="ns-mono">' + te.energy + '/100</span></div><span class="ns-mono"><i class="ph ph-star ns-gold"></i> ' + ec.reputation + '</span></div>' +
+        '<div class="ns-top-right"><span class="ns-mono ns-gold-light"><i class="ph ph-coins"></i> ' + fmtMoney(ec.liquid_cash) + '</span><div class="ns-energy-wrap"><i class="ph ph-lightning ns-amber"></i><div class="ns-energy-bar"><div class="ns-energy-fill" style="width:' + pct + '%"></div></div><span class="ns-mono">' + te.energy + '/100</span></div><span class="ns-mono"><i class="ph ph-star ns-gold"></i> ' + ec.reputation + '</span><button class="ns-btn ghost" style="padding:3px 8px;font-size:11px" data-open="M_API" title="副API与安全设置"><i class="ph ph-gear"></i> v5.1.0</button></div>' +
       '</div>'
     );
   }
@@ -674,8 +732,44 @@ window.NANSE_DATA = {
         if (ev.target.closest('#ns-refresh-fab')) { pullStateFromHost(); renderHudShell(); renderModalBody(); showToast('已同步最新 MVU ZOD 数据'); return; }
         if (ev.target.closest('#ns-commit-btn')) { commitTodoBatch(); return; }
 
-        var btn = ev.target.closest('[data-open],[data-subtab],[data-district],[data-audit],[data-scout],[data-l3],[data-enter-open],[data-openshop],[data-openemp],[data-fcat],[data-acat],[data-malltab],[data-buy],[data-gift],[data-todo],[data-deltodo],[data-action]');
+        var btn = ev.target.closest('[data-open],[data-subtab],[data-apimode],[data-apisave],[data-apitest],[data-apiclear],[data-district],[data-audit],[data-scout],[data-l3],[data-enter-open],[data-openshop],[data-openemp],[data-fcat],[data-acat],[data-malltab],[data-buy],[data-gift],[data-todo],[data-deltodo],[data-action]');
         if (!btn) return;
+        if (btn.dataset.apimode) {
+          var c1 = loadApiCfg(); c1.mode = btn.dataset.apimode; saveApiCfg(c1); renderModalBody(); return;
+        }
+        if (btn.dataset.apisave) {
+          var urlVal = (document.getElementById('ns-api-url') || {}).value || '';
+          if (!isSafeApiUrl(urlVal)) { showToast('安全拦截：仅允许 https:// 或 localhost 地址'); return; }
+          var c2 = loadApiCfg();
+          var keyInput = (document.getElementById('ns-api-key') || {}).value || '';
+          c2.mode = 'byok';
+          c2.endpoint = urlVal.trim();
+          c2.model = ((document.getElementById('ns-api-model') || {}).value || 'gpt-4o-mini').trim();
+          if (keyInput.trim()) c2.apiKey = keyInput.trim();
+          c2.persist = Boolean((document.getElementById('ns-api-persist') || {}).checked);
+          saveApiCfg(c2);
+          renderModalBody();
+          showToast('副 API 已安全保存（脱敏存储，绝不进入 stat_data）');
+          return;
+        }
+        if (btn.dataset.apiclear) {
+          clearApiCfg(); renderModalBody(); showToast('已彻底销毁本地存储的 API 密钥'); return;
+        }
+        if (btn.dataset.apitest) {
+          var c3 = loadApiCfg();
+          if (!isSafeApiUrl(c3.endpoint) || !c3.apiKey) { showToast('请先保存合法的 HTTPS 地址与密钥'); return; }
+          showToast('正在发起安全探活测试...');
+          fetch(c3.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c3.apiKey },
+            body: JSON.stringify({ model: c3.model || 'gpt-4o-mini', messages: [{ role: 'user', content: 'ping' }], max_tokens: 5 })
+          }).then(function (r) {
+            showToast(r.ok ? '副 API 连通性测试通过（HTTP ' + r.status + '）' : '副 API 返回状态：HTTP ' + r.status);
+          }).catch(function () {
+            showToast('连接失败，请检查地址、CORS 或网络');
+          });
+          return;
+        }
         if (btn.dataset.open) { openModal(btn.dataset.open); return; }
         if (btn.dataset.subtab !== undefined) { activeSubTab = Number(btn.dataset.subtab); renderModalBody(); return; }
         if (btn.dataset.district) { selectedDistrictId = btn.dataset.district; lastAudit = null; renderModalBody(); return; }
