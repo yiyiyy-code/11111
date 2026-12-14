@@ -1,20 +1,25 @@
-// SillyTavern Third-Party Extension Entry for 《女帝·男色经济模拟器》V5 (支持第0楼开场向导 + 第1+楼全量29模块状态栏)
+// SillyTavern Third-Party Extension Entry for 《女帝·男色经济模拟器》V5 (自适应任意仓库名)
 (function () {
   'use strict';
 
   var EXT_BASE = '';
   try {
-    var scripts = document.querySelectorAll('script[src]');
-    for (var i = scripts.length - 1; i >= 0; i--) {
-      if (scripts[i].src && scripts[i].src.indexOf('index.js') !== -1 && scripts[i].src.indexOf('-12') !== -1) {
-        EXT_BASE = scripts[i].src.replace(/index\.js.*$/, '');
-        break;
+    if (document.currentScript && document.currentScript.src) {
+      EXT_BASE = document.currentScript.src.replace(/index\.js.*$/, '');
+    }
+    if (!EXT_BASE) {
+      var scripts = document.querySelectorAll('script[src]');
+      for (var i = scripts.length - 1; i >= 0; i--) {
+        if (scripts[i].src && scripts[i].src.indexOf('/extensions/third-party/') !== -1 && scripts[i].src.indexOf('index.js') !== -1) {
+          EXT_BASE = scripts[i].src.replace(/index\.js.*$/, '');
+          break;
+        }
       }
     }
   } catch (e) { /* ignore */ }
 
   if (!EXT_BASE) {
-    EXT_BASE = '/scripts/extensions/third-party/-12/';
+    EXT_BASE = '/scripts/extensions/third-party/11111/';
   }
 
   function ensurePhosphorIcons() {
