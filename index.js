@@ -1,10 +1,10 @@
 /**
- * 《女帝·男色经济模拟器》V8.6.0 — SillyTavern 官方扩展入口（纯状态栏版）
+ * 《女帝·男色经济模拟器》V8.6.1 — SillyTavern 官方扩展入口（纯状态栏版）
  */
 (function () {
   'use strict';
 
-  const VER = '8.6.0';
+  const VER = '8.6.1';
   const CDN_BASE = 'https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
 
   function getScriptBase() {
@@ -38,10 +38,10 @@
     const link = document.createElement('link');
     link.id = 'nanse-v7-css';
     link.rel = 'stylesheet';
-    link.href = `${EXT_BASE}/dist/nanse-ui.v7.css?v=${VER}`;
+    link.href = `${EXT_BASE}/dist/nanse-ui.v8.6.1.css?v=${VER}`;
     link.onerror = () => {
       link.onerror = null;
-      link.href = `${CDN_BASE}/dist/nanse-ui.v7.css?v=${VER}`;
+      link.href = `${CDN_BASE}/dist/nanse-ui.v8.6.1.css?v=${VER}`;
     };
     document.head.appendChild(link);
   }
@@ -84,8 +84,8 @@
     );
     await loadScriptWithFallback(
       'nanse-v7-ui-js',
-      `${EXT_BASE}/dist/nanse-ui.v7.js?v=${VER}`,
-      `${CDN_BASE}/dist/nanse-ui.v7.js?v=${VER}`,
+      `${EXT_BASE}/dist/nanse-ui.v8.6.1.js?v=${VER}`,
+      `${CDN_BASE}/dist/nanse-ui.v8.6.1.js?v=${VER}`,
       () => !!(window.NanseUI && typeof window.NanseUI.toggleActivePanel === 'function')
     );
     return window.NanseUI || null;
@@ -105,7 +105,7 @@
     item.className = 'list-group-item flex-container flexGap5 interactable';
     item.tabIndex = 0;
     item.setAttribute('role', 'button');
-    item.innerHTML = '<div class="fa-solid fa-crown extensionsMenuExtensionButton"></div><span>女帝状态栏 V8.6.0 (显示/隐藏)</span>';
+    item.innerHTML = '<div class="fa-solid fa-crown extensionsMenuExtensionButton"></div><span>女帝状态栏 V8.6.1 (显示/隐藏)</span>';
     item.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -116,7 +116,7 @@
         const app = ui.toggleOrbVisibility ? ui.toggleOrbVisibility() : ui.toggleActivePanel();
         if (app) showMiniToast(app.orbVisible ? '已显示女帝悬浮球' : '已隐藏女帝状态栏');
       } else {
-        showMiniToast('状态栏加载失败：请确认扩展目录含 dist/nanse-ui.v7.js');
+        showMiniToast('状态栏加载失败：请确认扩展目录含 dist/nanse-ui.v8.6.1.js');
       }
     });
     menu.appendChild(item);

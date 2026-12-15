@@ -393,7 +393,7 @@ this.toastBanner = null;
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.6.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.6.1</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -3087,7 +3087,7 @@ this.emitSync('submit_todos', summary);
 
 function syncStandaloneMountStyle(mount, app) {
   if (!mount || mount.id !== 'nanse-standalone-mount') return;
-  // V8.6.0 铁律：隐藏时 display:none 彻底消失；显示时容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000），绝不阻挡点击 SillyTavern！
+  // V8.6.1 铁律：隐藏时 display:none 彻底消失；显示时容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000），绝不阻挡点击 SillyTavern！
   const disp = (app && app.orbVisible === false) ? 'display:none;' : 'display:block;';
   mount.style.cssText = 'position:fixed;inset:0;z-index:2800;pointer-events:none;overflow:visible;background:transparent;' + disp;
 }

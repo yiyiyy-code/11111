@@ -1,4 +1,4 @@
-// 《女帝·男色经济模拟器》V8.6.0 官方 MVU ZOD 4 变量结构脚本（与 [initvar] 100% 严格对齐）
+// 《女帝·男色经济模拟器》V8.6.1 官方 MVU ZOD 4 变量结构脚本（与 [initvar] 100% 严格对齐）
 import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
 
 // === 派生计算函数（与前端 schema.v7.js / V8 全量规范 100% 一致）===
