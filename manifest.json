@@ -1,11 +1,13 @@
 {
-  "display_name": "女帝·男色经济模拟器 V5.1.0",
-  "loading_order": 100,
+  "display_name": "女帝·男色经济模拟器 (V7 小手机与魔法棒扩展)",
+  "loading_order": 50,
   "requires": [],
   "optional": [],
-  "js": "index.js",
-  "css": "dist/nanse-ui.v5.css",
+  "js": "st-extension.js",
+  "css": "dist/nanse-ui.v7.css",
   "author": "yiyiyy-code",
-  "version": "5.1.0",
-  "homePage": "https://github.com/yiyiyy-code/11111"
+  "version": "7.2.0",
+  "homePage": "https://github.com/yiyiyy-code/11111",
+  "auto_update": true,
+  "minimum_client_version": "1.12.0"
 }

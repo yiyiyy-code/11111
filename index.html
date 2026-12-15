@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>《女帝·男色经济模拟器》V7.0.0 状态栏预览</title>
+  <link rel="stylesheet" href="./dist/nanse-ui.v7.css">
+  <style>
+    body { margin: 0; padding: 16px; background: #07050a; color: #f5efe6; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="nanse-v7-mount"></div>
+  <script src="./dist/nanse-icons.v7.js"></script>
+  <script src="./dist/nanse-ui.v7.js"></script>
+  <script>
+    (function () {
+      var mount = document.getElementById('nanse-v7-mount');
+      var app = new window.NanseUI.NanseStatusBarUI({
+        mountEl: mount,
+        localBase: '.',
+        openWizard: false
+      });
+      app.mount(mount);
+      window.__NANSE_APP__ = app;
+    })();
+  </script>
+</body>
+</html>
