@@ -907,3 +907,17 @@
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
 }
+
+/* v7.3.6 standalone z-index fix */
+#nanse-standalone-mount .ns-floating-orb,
+#nanse-standalone-mount .ns-phone-overlay,
+#nanse-standalone-mount .ns-phone-shell,
+#nanse-standalone-mount .ns-modal-mask {
+  pointer-events: auto;
+}
+#nanse-standalone-mount .ns-orb-placeholder {
+  display: none;
+}
+.ns-phone-overlay {
+  z-index: 2147483001 !important;
+}

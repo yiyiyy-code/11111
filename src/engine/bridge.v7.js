@@ -137,3 +137,66 @@ export function canDispatchChannel(channel, { isGenerating = false, isLatestFloo
   }
   return { ok: false, reason: `Unknown channel: ${channel}` };
 }
+
+/** 自动检测酒馆助手官方 MVU 变量 API（兼容主窗口与前端渲染 iframe） */
+function resolveTavernHelperApi() {
+  if (typeof window === 'undefined') return {};
+  const wins = [window];
+  try { if (window.parent && window.parent !== window) wins.push(window.parent); } catch (_) {}
+  try { if (window.top && !wins.includes(window.top)) wins.push(window.top); } catch (_) {}
+
+  let getVars = null;
+  let insertVars = null;
+  for (const w of wins) {
+    if (!getVars) {
+      if (typeof w.getVariables === 'function') getVars = w.getVariables.bind(w);
+      else if (w.TavernHelper && typeof w.TavernHelper.getVariables === 'function') getVars = w.TavernHelper.getVariables.bind(w.TavernHelper);
+    }
+    if (!insertVars) {
+      if (typeof w.insertOrAssignVariables === 'function') insertVars = w.insertOrAssignVariables.bind(w);
+      else if (w.TavernHelper && typeof w.TavernHelper.insertOrAssignVariables === 'function') insertVars = w.TavernHelper.insertOrAssignVariables.bind(w.TavernHelper);
+    }
+  }
+  return { getVars, insertVars };
+}
+
+if (typeof window !== 'undefined' && !window.NanseBridge) {
+  const CACHE_KEY = 'nanse_v7_stat_cache';
+  window.NanseBridge = {
+    readStat() {
+      try {
+        const { getVars } = resolveTavernHelperApi();
+        if (getVars) {
+          const msgVars = getVars({ type: 'message' });
+          if (msgVars && msgVars.stat_data && msgVars.stat_data['玩家角色']) {
+            return msgVars.stat_data;
+          }
+          const chatVars = getVars({ type: 'chat' });
+          if (chatVars && chatVars.stat_data && chatVars.stat_data['玩家角色']) {
+            return chatVars.stat_data;
+          }
+        }
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed['玩家角色']) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    },
+    syncFromUI(stat, summary = '', actionType = 'ui') {
+      if (!stat || typeof stat !== 'object') return false;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(stat)); } catch (_) {}
+      try {
+        const { insertVars } = resolveTavernHelperApi();
+        if (insertVars) {
+          Promise.resolve(insertVars({ stat_data: stat }, { type: 'message' })).catch(() => {});
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    },
+  };
+}

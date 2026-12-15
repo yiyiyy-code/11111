@@ -2841,9 +2841,23 @@ export class NanseStatusBarUI {
   }
 }
 
-function openStandalonePhone(appName = 'home') {
-  if (typeof document === 'undefined') return null;
+function syncStandaloneMountStyle(mount, app) {
+  if (!mount || mount.id !== 'nanse-standalone-mount') return;
+  const phoneOpen = !!(app && app.phone && app.phone.isOpen);
+  if (app && !app.collapsed) {
+    mount.style.cssText = 'position:fixed;inset:12px;z-index:2147482900;overflow:auto;pointer-events:auto;background:rgba(10,9,14,0.92);backdrop-filter:blur(8px);border:1px solid rgba(212,175,55,0.35);border-radius:14px;padding:10px;box-shadow:0 18px 60px rgba(0,0,0,0.75);';
+  } else if (phoneOpen) {
+    mount.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:auto;overflow:auto;';
+  } else {
+    mount.style.cssText = 'position:fixed;inset:0;z-index:2147482800;pointer-events:none;overflow:visible;';
+  }
+}
+
+function ensureStandaloneApp(startCollapsed) {
   let app = window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__;
+  if (app && app.mountEl && document.body && !document.body.contains(app.mountEl)) {
+    app = null;
+  }
   if (!app) {
     let mount = document.getElementById('nanse-standalone-mount');
     if (!mount) {
@@ -2852,33 +2866,47 @@ function openStandalonePhone(appName = 'home') {
       document.body.appendChild(mount);
     }
     const stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;
-    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: true });
+    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: startCollapsed });
+    const origRender = app.render.bind(app);
+    app.render = function () {
+      origRender();
+      syncStandaloneMountStyle(mount, app);
+    };
     app.mount(mount);
     window.__NANSE_STANDALONE_APP__ = app;
+    window.__NANSE_LATEST_INSTANCE__ = app;
+    syncStandaloneMountStyle(mount, app);
   }
-  if (app.phone) app.phone.open(appName);
+  return app;
+}
+
+function openStandalonePhone(appName = 'home') {
+  if (typeof document === 'undefined') return null;
+  const app = ensureStandaloneApp(true);
+  if (app.phone) {
+    app.phone.open(appName);
+  }
+  syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 
 function toggleActivePanel() {
   if (typeof document === 'undefined') return null;
-  let app = window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__;
-  if (!app) {
-    let mount = document.getElementById('nanse-standalone-mount');
-    if (!mount) {
-      mount = document.createElement('div');
-      mount.id = 'nanse-standalone-mount';
-      mount.style.cssText = 'position:fixed;inset:12px;z-index:9991;overflow:auto;pointer-events:auto;';
-      document.body.appendChild(mount);
+  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
+  const app = ensureStandaloneApp(false);
+  if (existed) {
+    app.collapsed = !app.collapsed;
+    if (!app.collapsed && window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+      try {
+        const fresh = window.NanseBridge.readStat();
+        if (fresh && typeof fresh === 'object') {
+          app.stat = migrateV6ToV7(fresh);
+        }
+      } catch (_) {}
     }
-    const stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;
-    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: false });
-    app.mount(mount);
-    window.__NANSE_STANDALONE_APP__ = app;
-    return app;
+    app.render();
   }
-  app.collapsed = !app.collapsed;
-  app.render();
+  syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 

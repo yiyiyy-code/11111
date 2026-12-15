@@ -1,28 +1,48 @@
 [
   {
-    "id": "nanse_v7_rx_1_hide_updatevar",
-    "scriptName": "V7-1 隐藏 MVU UpdateVariable 块",
+    "id": "nanse_v7_rx_0_strip_prompt_updatevar",
+    "scriptName": "[不发送]去除历史变量更新块",
     "findRegex": "/<UpdateVariable>[\\s\\S]*?<\\/UpdateVariable>/gi",
     "replaceString": "",
     "trimStrings": [],
     "placement": [
+      1,
       2
     ],
     "disabled": false,
-    "markdownOnly": true,
-    "promptOnly": false,
+    "markdownOnly": false,
+    "promptOnly": true,
     "runOnEdit": true,
     "substituteRegex": 0,
     "minDepth": null,
-    "maxDepth": null
+    "maxDepth": 3
   },
   {
-    "id": "nanse_v7_rx_2_hide_analysis",
-    "scriptName": "V7-2 隐藏思维链 Analysis 标签",
-    "findRegex": "/<Analysis>[\\s\\S]*?<\\/Analysis>/gi",
+    "id": "nanse_v7_rx_1_strip_prompt_panel",
+    "scriptName": "[不发送]去除状态栏标签与HTML",
+    "findRegex": "/(?:<!-- nanse-v7-host-start -->[\\s\\S]*?<!-- nanse-v7-host-end -->|<nanse_status_panel>[\\s\\S]*?<\\/nanse_status_panel>|<(?:status_panel|statusbar|帝王状态栏)>[\\s\\S]*?<\\/(?:status_panel|statusbar|帝王状态栏)>)/gi",
     "replaceString": "",
     "trimStrings": [],
     "placement": [
+      1,
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": false,
+    "promptOnly": true,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "nanse_v7_rx_2_fold_updating",
+    "scriptName": "[折叠]MVU变量更新中",
+    "findRegex": "/<UpdateVariable>(?!.*<\\/UpdateVariable>)\\s*([\\s\\S]*)$/gi",
+    "replaceString": "<details>\n<summary>✦ 临川账本 · MVU 变量更新中...</summary>\n$1\n</details>",
+    "trimStrings": [],
+    "placement": [
+      1,
       2
     ],
     "disabled": false,
@@ -34,10 +54,28 @@
     "maxDepth": null
   },
   {
-    "id": "nanse_v7_rx_3_mount_v7_panel",
-    "scriptName": "V7-3 挂载新状态栏薄壳 (nanse-v7-statusbar)",
+    "id": "nanse_v7_rx_3_fold_updated",
+    "scriptName": "[折叠]完整MVU变量更新",
+    "findRegex": "/<UpdateVariable>\\s*([\\s\\S]*?)\\s*<\\/UpdateVariable>/gi",
+    "replaceString": "<details>\n<summary>✦ 临川账本 · MVU 变量已同步</summary>\n$1\n</details>",
+    "trimStrings": [],
+    "placement": [
+      1,
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "nanse_v7_rx_4_mount_v7_panel",
+    "scriptName": "[界面]挂载V7女帝状态栏",
     "findRegex": "/<nanse_status_panel>[\\s\\S]*?<\\/nanse_status_panel>/gi",
-    "replaceString": "<!-- nanse-v7-host-start --><div class=\"nanse-v7-host\" data-cdn=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main\">\n  <link rel=\"stylesheet\" href=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-ui.v7.css\">\n  <div class=\"nanse-v7-mount\"><div style=\"padding:8px 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.4);background:#121017;color:#f3d97d;font-size:12px;display:inline-block;\">👑 女帝状态栏加载中...</div></div>\n  <script src=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-icons.v7.js\"></script>\n  <script src=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-ui.v7.js\"></script>\n  <script>\n    (function () {\n      var hostBox = document.currentScript && document.currentScript.parentElement;\n      var el = hostBox ? hostBox.querySelector('.nanse-v7-mount') : document.querySelector('.nanse-v7-mount');\n      if (!el) return;\n      function boot(tries) {\n        var host = (window.NanseBridge && window) || (window.parent && window.parent.NanseBridge && window.parent) || (window.top && window.top.NanseBridge && window.top) || window;\n        if (host !== window && host.NanseBridge) window.NanseBridge = host.NanseBridge;\n        if (!window.NanseUI) {\n          if (tries > 0) setTimeout(function () { boot(tries - 1); }, 80);\n          else el.innerHTML = '<div style=\"padding:8px 12px;border-radius:8px;border:1px solid #e25555;color:#ff9c9c;font-size:12px;\">状态栏脚本加载超时，请检查网络或 CDN 连接</div>';\n          return;\n        }\n        var stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;\n        var app = new window.NanseUI.NanseStatusBarUI({ mountEl: el, initialStat: stat, collapsed: true });\n        app.mount(el);\n        if (window.NanseBridge && window.NanseBridge.registerApp) window.NanseBridge.registerApp(app);\n        else window.__NANSE_V7_APP__ = app;\n      }\n      boot(75);\n    })();\n  </script>\n</div><!-- nanse-v7-host-end -->",
+    "replaceString": "```\n<body>\n<div id=\"nanse-v7-mount\" style=\"padding:8px 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.4);background:#121017;color:#f3d97d;font-size:12px;display:inline-block;\">女帝状态栏加载中...</div>\n<script>\n(function(){\n  var VER='7.4.2';\n  var LOCAL='/scripts/extensions/third-party/11111';\n  var CDN='https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';\n  function addCss(u,fb){var l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onerror=function(){if(fb){l.onerror=null;l.href=fb;}};document.head.appendChild(l);}\n  function addJs(u,fb,cb){var s=document.createElement('script');s.src=u;s.onload=cb;s.onerror=function(){if(fb){var s2=document.createElement('script');s2.src=fb;s2.onload=cb;document.head.appendChild(s2);}else cb();};document.head.appendChild(s);}\n  addCss(LOCAL+'/dist/nanse-ui.v7.css?v='+VER, CDN+'/dist/nanse-ui.v7.css?v='+VER);\n  addJs(LOCAL+'/dist/nanse-icons.v7.js?v='+VER, CDN+'/dist/nanse-icons.v7.js?v='+VER, function(){\n    addJs(LOCAL+'/dist/nanse-ui.v7.js?v='+VER, CDN+'/dist/nanse-ui.v7.js?v='+VER, function(){\n      var el=document.getElementById('nanse-v7-mount');\n      if(!el||!window.NanseUI){if(el)el.textContent='女帝状态栏资源加载失败，请检查扩展目录或网络';return;}\n      var stat=window.NanseBridge&&window.NanseBridge.readStat?window.NanseBridge.readStat():null;\n      var app=new window.NanseUI.NanseStatusBarUI({mountEl:el,initialStat:stat,collapsed:true});\n      app.mount(el);\n      window.__NANSE_LATEST_INSTANCE__=app;\n    });\n  });\n})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2
@@ -51,10 +89,10 @@
     "maxDepth": null
   },
   {
-    "id": "nanse_v7_rx_4_upgrade_legacy_panel",
-    "scriptName": "V7-4 兼容旧版状态栏标签自动升维 V7",
+    "id": "nanse_v7_rx_5_upgrade_legacy_panel",
+    "scriptName": "[界面]兼容旧版状态栏标签",
     "findRegex": "/<(?:status_panel|statusbar|帝王状态栏)>[\\s\\S]*?<\\/(?:status_panel|statusbar|帝王状态栏)>/gi",
-    "replaceString": "<!-- nanse-v7-host-start --><div class=\"nanse-v7-host\" data-cdn=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main\">\n  <link rel=\"stylesheet\" href=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-ui.v7.css\">\n  <div class=\"nanse-v7-mount\"><div style=\"padding:8px 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.4);background:#121017;color:#f3d97d;font-size:12px;display:inline-block;\">👑 女帝状态栏加载中...</div></div>\n  <script src=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-icons.v7.js\"></script>\n  <script src=\"https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-ui.v7.js\"></script>\n  <script>\n    (function () {\n      var hostBox = document.currentScript && document.currentScript.parentElement;\n      var el = hostBox ? hostBox.querySelector('.nanse-v7-mount') : document.querySelector('.nanse-v7-mount');\n      if (!el) return;\n      function boot(tries) {\n        var host = (window.NanseBridge && window) || (window.parent && window.parent.NanseBridge && window.parent) || (window.top && window.top.NanseBridge && window.top) || window;\n        if (host !== window && host.NanseBridge) window.NanseBridge = host.NanseBridge;\n        if (!window.NanseUI) {\n          if (tries > 0) setTimeout(function () { boot(tries - 1); }, 80);\n          else el.innerHTML = '<div style=\"padding:8px 12px;border-radius:8px;border:1px solid #e25555;color:#ff9c9c;font-size:12px;\">状态栏脚本加载超时，请检查网络或 CDN 连接</div>';\n          return;\n        }\n        var stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;\n        var app = new window.NanseUI.NanseStatusBarUI({ mountEl: el, initialStat: stat, collapsed: true });\n        app.mount(el);\n        if (window.NanseBridge && window.NanseBridge.registerApp) window.NanseBridge.registerApp(app);\n        else window.__NANSE_V7_APP__ = app;\n      }\n      boot(75);\n    })();\n  </script>\n</div><!-- nanse-v7-host-end -->",
+    "replaceString": "```\n<body>\n<div id=\"nanse-v7-mount\" style=\"padding:8px 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.4);background:#121017;color:#f3d97d;font-size:12px;display:inline-block;\">女帝状态栏加载中...</div>\n<script>\n(function(){\n  var VER='7.4.2';\n  var LOCAL='/scripts/extensions/third-party/11111';\n  var CDN='https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';\n  function addCss(u,fb){var l=document.createElement('link');l.rel='stylesheet';l.href=u;l.onerror=function(){if(fb){l.onerror=null;l.href=fb;}};document.head.appendChild(l);}\n  function addJs(u,fb,cb){var s=document.createElement('script');s.src=u;s.onload=cb;s.onerror=function(){if(fb){var s2=document.createElement('script');s2.src=fb;s2.onload=cb;document.head.appendChild(s2);}else cb();};document.head.appendChild(s);}\n  addCss(LOCAL+'/dist/nanse-ui.v7.css?v='+VER, CDN+'/dist/nanse-ui.v7.css?v='+VER);\n  addJs(LOCAL+'/dist/nanse-icons.v7.js?v='+VER, CDN+'/dist/nanse-icons.v7.js?v='+VER, function(){\n    addJs(LOCAL+'/dist/nanse-ui.v7.js?v='+VER, CDN+'/dist/nanse-ui.v7.js?v='+VER, function(){\n      var el=document.getElementById('nanse-v7-mount');\n      if(!el||!window.NanseUI){if(el)el.textContent='女帝状态栏资源加载失败，请检查扩展目录或网络';return;}\n      var stat=window.NanseBridge&&window.NanseBridge.readStat?window.NanseBridge.readStat():null;\n      var app=new window.NanseUI.NanseStatusBarUI({mountEl:el,initialStat:stat,collapsed:true});\n      app.mount(el);\n      window.__NANSE_LATEST_INSTANCE__=app;\n    });\n  });\n})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2
@@ -68,8 +106,8 @@
     "maxDepth": null
   },
   {
-    "id": "nanse_v7_rx_5_encounter_card",
-    "scriptName": "V7-5 格式化偶遇提示框",
+    "id": "nanse_v7_rx_6_encounter_card",
+    "scriptName": "[美化]格式化偶遇提示框",
     "findRegex": "/<encounter_notice>([\\s\\S]*?)<\\/encounter_notice>/gi",
     "replaceString": "<blockquote class=\"ns-enc-quote\">$1</blockquote>",
     "trimStrings": [],
@@ -79,23 +117,6 @@
     "disabled": false,
     "markdownOnly": true,
     "promptOnly": false,
-    "runOnEdit": true,
-    "substituteRegex": 0,
-    "minDepth": null,
-    "maxDepth": null
-  },
-  {
-    "id": "nanse_v7_rx_6_strip_prompt_panel",
-    "scriptName": "V7-6 发送给 AI 时清理渲染面板 HTML",
-    "findRegex": "/(?:<!-- nanse-v7-host-start -->[\\s\\S]*?<!-- nanse-v7-host-end -->|<nanse_status_panel>[\\s\\S]*?<\\/nanse_status_panel>|<(?:status_panel|statusbar|帝王状态栏)>[\\s\\S]*?<\\/(?:status_panel|statusbar|帝王状态栏)>)/gi",
-    "replaceString": "",
-    "trimStrings": [],
-    "placement": [
-      1
-    ],
-    "disabled": false,
-    "markdownOnly": false,
-    "promptOnly": true,
     "runOnEdit": true,
     "substituteRegex": 0,
     "minDepth": null,

@@ -1,7 +1,9 @@
-/* 《女帝·男色经济模拟器》V7.3.0 — Single-File Dist Bundle (Gemini MVU Anti-Crash Delta Engine + Mobile Zoom + Floating Orb) */
-(function (global) {
-  'use strict';
-// === src/manifest/assets-manifest.js ===
+(function(){
+'use strict';
+/* 《女帝·男色经济模拟器》V7.4.2 Bundled UI + Engine + MVU Bridge */
+
+
+/* === src/manifest/assets-manifest.js === */
 /* Auto-generated V7 Plan A Asset Manifest (yiyiyy-code/11111 @ main) */
 const CDN_BASE = "https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main";
 const MAPS = {
@@ -1609,7 +1611,9 @@ function resolveAssetUrl(key, customOverrides = {}, localBase = "") {
   return "";
 }
 
-// === src/engine/schema.v7.js ===
+
+
+/* === src/engine/schema.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — MVU + Zod 4 契约与 V6→V7 老存档无损迁移层 */
 const TOP_LEVEL_KEYS = Object.freeze([
   '玩家角色',
@@ -2081,7 +2085,9 @@ function validateStatData(stat) {
   return { ok: errors.length === 0, errors };
 }
 
-// === src/engine/engine.v7.js ===
+
+
+/* === src/engine/engine.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 确定性商业、数值平衡与情感联动引擎 */
 const DISTRICT_CONFIG = Object.freeze({
   d01: { name: '城西老城区', unlockFame: 0, flow: 1.0, power: 0.85, rentRange: [3000, 8000] },
@@ -2550,7 +2556,9 @@ function switchActiveResidence(stat, resId) {
   return { ok: true, res: target };
 }
 
-// === src/engine/bridge.v7.js ===
+
+
+/* === src/engine/bridge.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 并发互斥锁、AI 字段写权限防火墙与三通道交互桥接 */
 const TODO_ACTION_TYPES = Object.freeze([
   'OPEN_SHOP',
@@ -2689,7 +2697,72 @@ function canDispatchChannel(channel, { isGenerating = false, isLatestFloor = tru
   return { ok: false, reason: `Unknown channel: ${channel}` };
 }
 
-// === src/data/world-data.v7.js ===
+/** 自动检测酒馆助手官方 MVU 变量 API（兼容主窗口与前端渲染 iframe） */
+function resolveTavernHelperApi() {
+  if (typeof window === 'undefined') return {};
+  const wins = [window];
+  try { if (window.parent && window.parent !== window) wins.push(window.parent); } catch (_) {}
+  try { if (window.top && !wins.includes(window.top)) wins.push(window.top); } catch (_) {}
+
+  let getVars = null;
+  let insertVars = null;
+  for (const w of wins) {
+    if (!getVars) {
+      if (typeof w.getVariables === 'function') getVars = w.getVariables.bind(w);
+      else if (w.TavernHelper && typeof w.TavernHelper.getVariables === 'function') getVars = w.TavernHelper.getVariables.bind(w.TavernHelper);
+    }
+    if (!insertVars) {
+      if (typeof w.insertOrAssignVariables === 'function') insertVars = w.insertOrAssignVariables.bind(w);
+      else if (w.TavernHelper && typeof w.TavernHelper.insertOrAssignVariables === 'function') insertVars = w.TavernHelper.insertOrAssignVariables.bind(w.TavernHelper);
+    }
+  }
+  return { getVars, insertVars };
+}
+
+if (typeof window !== 'undefined' && !window.NanseBridge) {
+  const CACHE_KEY = 'nanse_v7_stat_cache';
+  window.NanseBridge = {
+    readStat() {
+      try {
+        const { getVars } = resolveTavernHelperApi();
+        if (getVars) {
+          const msgVars = getVars({ type: 'message' });
+          if (msgVars && msgVars.stat_data && msgVars.stat_data['玩家角色']) {
+            return msgVars.stat_data;
+          }
+          const chatVars = getVars({ type: 'chat' });
+          if (chatVars && chatVars.stat_data && chatVars.stat_data['玩家角色']) {
+            return chatVars.stat_data;
+          }
+        }
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed['玩家角色']) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    },
+    syncFromUI(stat, summary = '', actionType = 'ui') {
+      if (!stat || typeof stat !== 'object') return false;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(stat)); } catch (_) {}
+      try {
+        const { insertVars } = resolveTavernHelperApi();
+        if (insertVars) {
+          Promise.resolve(insertVars({ stat_data: stat }, { type: 'message' })).catch(() => {});
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    },
+  };
+}
+
+
+
+/* === src/data/world-data.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 严格对齐设计稿 01–07 全量世界数据 (8大区 / 60建筑 / 240位点 / 60偶遇剧本 / 32业态 / M29商城 / 5证照 / 8结局) */
 const DISTRICTS = [
   {
@@ -9406,7 +9479,9 @@ function getResidencesByDistrict(districtId) {
   return RESIDENCES_CATALOG.filter(r => r.districtId === districtId);
 }
 
-// === src/ui/charts.v7.js ===
+
+
+/* === src/ui/charts.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 纯 SVG 轻量图表引擎 (折线图 / 环形图 / 四维与六维雷达图，零重型依赖) */
 function svgLineChart(dataA = [12, 18, 15, 24, 30, 28, 38], dataB = [8, 9, 10, 11, 13, 12, 14], w = 300, h = 110) {
   const all = [...dataA, ...dataB, 1];
@@ -9492,7 +9567,9 @@ function svgRadarChart(axes = [{ label: '颜值', val: 80 }, { label: '身材', 
   `;
 }
 
-// === src/ui/phone.v7.js ===
+
+
+/* === src/ui/phone.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 女帝专属小手机模拟器 (微博 / 小红书 / 微信语音视频红包表情包转账 / 外联API) */
 
 const PHONE_STICKERS = [
@@ -10227,7 +10304,9 @@ class NansePhoneApp {
   }
 }
 
-// === src/ui/nanse-ui.v7.js ===
+
+
+/* === src/ui/nanse-ui.v7.js === */
 /* 《女帝·男色经济模拟器》V7.0.0 — 严格对齐设计稿 01–07 全量 29 模块 (M01–M29) UI 引擎 */
 
 
@@ -13025,9 +13104,23 @@ class NanseStatusBarUI {
   }
 }
 
-function openStandalonePhone(appName = 'home') {
-  if (typeof document === 'undefined') return null;
+function syncStandaloneMountStyle(mount, app) {
+  if (!mount || mount.id !== 'nanse-standalone-mount') return;
+  const phoneOpen = !!(app && app.phone && app.phone.isOpen);
+  if (app && !app.collapsed) {
+    mount.style.cssText = 'position:fixed;inset:12px;z-index:2147482900;overflow:auto;pointer-events:auto;background:rgba(10,9,14,0.92);backdrop-filter:blur(8px);border:1px solid rgba(212,175,55,0.35);border-radius:14px;padding:10px;box-shadow:0 18px 60px rgba(0,0,0,0.75);';
+  } else if (phoneOpen) {
+    mount.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:auto;overflow:auto;';
+  } else {
+    mount.style.cssText = 'position:fixed;inset:0;z-index:2147482800;pointer-events:none;overflow:visible;';
+  }
+}
+
+function ensureStandaloneApp(startCollapsed) {
   let app = window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__;
+  if (app && app.mountEl && document.body && !document.body.contains(app.mountEl)) {
+    app = null;
+  }
   if (!app) {
     let mount = document.getElementById('nanse-standalone-mount');
     if (!mount) {
@@ -13036,33 +13129,47 @@ function openStandalonePhone(appName = 'home') {
       document.body.appendChild(mount);
     }
     const stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;
-    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: true });
+    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: startCollapsed });
+    const origRender = app.render.bind(app);
+    app.render = function () {
+      origRender();
+      syncStandaloneMountStyle(mount, app);
+    };
     app.mount(mount);
     window.__NANSE_STANDALONE_APP__ = app;
+    window.__NANSE_LATEST_INSTANCE__ = app;
+    syncStandaloneMountStyle(mount, app);
   }
-  if (app.phone) app.phone.open(appName);
+  return app;
+}
+
+function openStandalonePhone(appName = 'home') {
+  if (typeof document === 'undefined') return null;
+  const app = ensureStandaloneApp(true);
+  if (app.phone) {
+    app.phone.open(appName);
+  }
+  syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 
 function toggleActivePanel() {
   if (typeof document === 'undefined') return null;
-  let app = window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__;
-  if (!app) {
-    let mount = document.getElementById('nanse-standalone-mount');
-    if (!mount) {
-      mount = document.createElement('div');
-      mount.id = 'nanse-standalone-mount';
-      mount.style.cssText = 'position:fixed;inset:12px;z-index:9991;overflow:auto;pointer-events:auto;';
-      document.body.appendChild(mount);
+  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
+  const app = ensureStandaloneApp(false);
+  if (existed) {
+    app.collapsed = !app.collapsed;
+    if (!app.collapsed && window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+      try {
+        const fresh = window.NanseBridge.readStat();
+        if (fresh && typeof fresh === 'object') {
+          app.stat = migrateV6ToV7(fresh);
+        }
+      } catch (_) {}
     }
-    const stat = (window.NanseBridge && window.NanseBridge.readStat) ? window.NanseBridge.readStat() : null;
-    app = new NanseStatusBarUI({ mountEl: mount, initialStat: stat, collapsed: false });
-    app.mount(mount);
-    window.__NANSE_STANDALONE_APP__ = app;
-    return app;
+    app.render();
   }
-  app.collapsed = !app.collapsed;
-  app.render();
+  syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 
@@ -13078,4 +13185,5 @@ if (typeof window !== 'undefined') {
   };
 }
 
-})(typeof window !== "undefined" ? window : globalThis);
+
+})();
