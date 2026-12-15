@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>女帝·男色经济模拟器 V8.5.0 · 全维开局向导</title>
+<title>女帝·男色经济模拟器 V8.6.0 · 全维开局向导</title>
 <style>
   #ns-intro-v83 {
     font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
@@ -119,9 +119,9 @@
 </style>
 </head>
 <body>
-<div id="ns-intro-v83" data-version="8.5.0">
+<div id="ns-intro-v83" data-version="8.6.0">
   <div class="ni-head">
-    <div class="ni-badge">V8.5.0 · 全维女帝履历 + 父母家世联动 MVU ZOD 4</div>
+    <div class="ni-badge">V8.6.0 · 全维女帝履历 + 父母家世联动 MVU ZOD 4</div>
     <h2>女帝 · 男色经济模拟器</h2>
     <p>学历、职场、家世与父母背景均实时联动 MVU 数值与人脉</p>
     <button type="button" class="ni-roll-all" id="ni-roll-all">🎲 一键随机 Roll 整套女帝开局</button>
@@ -752,9 +752,9 @@
       } else if (typeof insertOrAssignVariables === 'function') {
         insertOrAssignVariables({ stat_data: sd }, { type: 'message', message_id: 'latest' });
       }
-    } catch (e) { console.warn('[Nanse Intro V8.5.0] MVU write fallback:', e); }
+    } catch (e) { console.warn('[Nanse Intro V8.6.0] MVU write fallback:', e); }
 
-    var aiPrompt = '【女帝全维开局确认 · V8.5.0】\n' +
+    var aiPrompt = '【女帝全维开局确认 · V8.6.0】\n' +
       '女帝档案：' + g.name + '（' + g.age + '岁，' + g.mbti + '，' + g.identity + '）｜外貌：' + g.appearance + '\n' +
       '学历职场：' + g.eduLevel + ' · ' + g.school + '（' + g.majorName + '）｜' + g.careerStatus + ' · ' + g.industry + '/' + g.jobTitle + '（' + g.workYears + '年）\n' +
       '性格偏好：「' + g.motto + '」｜性格：' + g.traits.join('、') + '｜兴趣：' + g.hobbies.join('、') + '\n' +
@@ -774,7 +774,7 @@
   });
 
   
-  // ===== 🎲 V8.5.0 随机 Roll 引擎（玩家形象 / 学历职场 / 性格偏好 / 家世与父母 / 局势） =====
+  // ===== 🎲 V8.6.0 随机 Roll 引擎（玩家形象 / 学历职场 / 性格偏好 / 家世与父母 / 局势） =====
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
   function randInt(lo, hi){ return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
   function flashLiveBar(msg){
