@@ -1,5 +1,5 @@
 /**
- * 《女帝·男色经济模拟器》V10.2.0 — SillyTavern 官方扩展入口
+ * 《女帝·男色经济模拟器》V10.2.2 — SillyTavern 官方扩展入口
  * - 安全性 PLUS：启动首毫秒自动清除一切历史明文 API Key / 聊天记录残留
  * - 双保险自动更新：优先读取本地拓展(0ms) -> 实时探测 GitHub main 最新 SHA 零缓存热加载
  * - 魔法棒总控：一键显隐状态栏 + 一键重置悬浮球至安全区
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const VER = '10.2.0';
+  const VER = '10.2.2';
   const REPO_OWNER = 'yiyiyy-code';
   const REPO_NAME = '11111';
   const GITHUB_API_COMMIT = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main`;
@@ -206,7 +206,7 @@
     const item1 = document.createElement('div');
     item1.id = 'nanse-v10-wand-toggle';
     item1.className = 'list-group-item flex-container flexGap5 interactable';
-    item1.innerHTML = '<i class="fa-solid fa-crown" style="color:#C8A45D;"></i><span>《女帝》状态栏显隐 (V10.2.0)</span>';
+    item1.innerHTML = '<i class="fa-solid fa-crown" style="color:#C8A45D;"></i><span>《女帝》状态栏显隐 (V10.2.2)</span>';
     item1.addEventListener('click', toggleStatusBarVisibility);
     container.appendChild(item1);
 

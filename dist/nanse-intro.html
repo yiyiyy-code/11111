@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>女帝·男色经济模拟器 V10.2.0 · 全维开局向导</title>
+<title>女帝·男色经济模拟器 V10.2.2 · 全维开局向导</title>
 <style>
   #ns-intro-v83 {
     font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
@@ -136,9 +136,9 @@
 </style>
 </head>
 <body>
-<div id="ns-intro-v83" data-version="10.2.0">
+<div id="ns-intro-v83" data-version="10.2.2">
   <div class="ni-head">
-    <div class="ni-badge">V10.2.0 · 全维女帝履历 + 父母家世联动 MVU ZOD 4</div>
+    <div class="ni-badge">V10.2.2 · 全维女帝履历 + 父母家世联动 MVU ZOD 4</div>
     <h2>女帝 · 男色经济模拟器</h2>
     <p>学历、职场、家世与父母背景均实时联动 MVU 数值与人脉</p>
     <button type="button" class="ni-roll-all" id="ni-roll-all">🎲 一键随机 Roll 整套女帝开局</button>
@@ -359,10 +359,10 @@
     <div class="ni-field"><label>雷区标签（可选，逗号分隔）</label><input id="ni-taboo" type="text" value="" placeholder="如：暴力，背叛"></div>
   </div>
 
-  <!-- Step 8 (V10.2.0 重磅新增): 世界信息初始化配置 -->
+  <!-- Step 8 (V10.2.2 重磅新增): 世界信息初始化配置 -->
   <div class="ni-page" data-page="7">
     <div class="ni-sec-row">
-      <div class="ni-sec-title">第八步 · 临川世界信息初始化配置（首回合 AI 全量生成 MVU）</div>
+      <div class="ni-sec-title">第八步 · 临川世界信息初始化配置（首回合 AI 全量生成 MVU）</div><button type="button" class="ni-roll-btn" id="ni-roll-step8">🎲 随机世界局势</button>
     </div>
     <div style="font-size:12px;color:#B5AEA2;margin-bottom:12px;line-height:1.6;">
       签署启幕契约后，AI 第一条回复将严格按下方设定一次性生成完整临川世界 MVU：包含 <strong style="color:#E8CFA0;">22 字段立体 NPC 档案库</strong>、竞品公司格局、全城实时热搜与政商态势。
@@ -829,9 +829,9 @@
       } else if (typeof insertOrAssignVariables === 'function') {
         insertOrAssignVariables({ stat_data: sd }, { type: 'message', message_id: 'latest' });
       }
-    } catch (e) { console.warn('[Nanse Intro V10.2.0] MVU write fallback:', e); }
+    } catch (e) { console.warn('[Nanse Intro V10.2.2] MVU write fallback:', e); }
 
-    var aiPrompt = (window.__getV10WorldInitContract ? window.__getV10WorldInitContract() + '\n\n' : '') + '【女帝全维开局确认 · V10.2.0】\n' +
+    var aiPrompt = (window.__getV10WorldInitContract ? window.__getV10WorldInitContract() + '\n\n' : '') + '【女帝全维开局确认 · V10.2.2】\n' +
       '女帝档案：' + g.name + '（' + g.age + '岁，' + g.mbti + '，' + g.identity + '）｜外貌：' + g.appearance + '\n' +
       '学历职场：' + g.eduLevel + ' · ' + g.school + '（' + g.majorName + '）｜' + g.careerStatus + ' · ' + g.industry + '/' + g.jobTitle + '（' + g.workYears + '年）\n' +
       '性格偏好：「' + g.motto + '」｜性格：' + g.traits.join('、') + '｜兴趣：' + g.hobbies.join('、') + '\n' +
@@ -851,7 +851,7 @@
   });
 
   
-  // ===== 🎲 V10.2.0 随机 Roll 引擎（玩家形象 / 学历职场 / 性格偏好 / 家世与父母 / 局势） =====
+  // ===== 🎲 V10.2.2 随机 Roll 引擎（玩家形象 / 学历职场 / 性格偏好 / 家世与父母 / 局势） =====
   function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
   function randInt(lo, hi){ return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
   function flashLiveBar(msg){
@@ -1087,8 +1087,24 @@
   document.getElementById('ni-roll-step5').addEventListener('click', rollStep5);
   document.getElementById('ni-roll-step6').addEventListener('click', rollStep6);
   document.getElementById('ni-roll-step7').addEventListener('click', rollStep7);
+
+    function rollStep8(){
+      ['ni-world-econ','ni-world-npc-count','ni-world-npc-mix','ni-world-rival'].forEach(function(id){
+        var sel = document.getElementById(id);
+        if(sel && sel.options && sel.options.length){
+          sel.selectedIndex = Math.floor(Math.random() * sel.options.length);
+          sel.dispatchEvent(new Event('change'));
+        }
+      });
+      var selEcon = document.getElementById('ni-world-econ');
+      var selCnt = document.getElementById('ni-world-npc-count');
+      flashLiveBar('🎲 已随机临川世界局势：' + (selEcon ? selEcon.value.split('（')[0] : '') + ' · 初始 ' + (selCnt ? selCnt.value : '10') + ' 名角色');
+    }
+    var btnRoll8 = document.getElementById('ni-roll-step8');
+    if(btnRoll8) btnRoll8.addEventListener('click', rollStep8);
+
   document.getElementById('ni-roll-all').addEventListener('click', function(){
-    rollStep1(); rollStep2(); rollStep3(); rollFamilyAndParents(); rollStep5(); rollStep6(); rollStep7();
+    rollStep1(); rollStep2(); rollStep3(); rollFamilyAndParents(); rollStep5(); rollStep6(); rollStep7(); rollStep8();
     if (cur === pages.length - 1) showPage(cur);
     flashLiveBar('🎲 已一键随机 Roll 整套女帝开局！你可以继续微调任意一项，或直接跳到第 9 步确认开局');
   });
@@ -1096,7 +1112,7 @@
   showPage(0);
 })();
 
-  // V10.2.0: 收集第 8 步世界信息初始化参数，供首回合 AI 全量生成 MVU
+  // V10.2.2: 收集第 8 步世界信息初始化参数，供首回合 AI 全量生成 MVU
   window.__getV10WorldInitContract = function () {
     const val = (id, fb) => { const el = document.getElementById(id); return el ? el.value : fb; };
     return [

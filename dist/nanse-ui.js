@@ -1,4 +1,4 @@
-/* 《女帝·男色经济模拟器》V10.2.0 纯状态栏全量打包文件 */
+/* 《女帝·男色经济模拟器》V10.2.2 纯状态栏全量打包文件 */
 (function() {
 'use strict';
 
@@ -9629,7 +9629,7 @@ function svgRadarChart(axes = [{ label: '颜值', val: 80 }, { label: '身材', 
 
 
 
-/* === V10.2.0 Global Multi-Source Image Fallback (Zero Broken Icon Guarantee) === */
+/* === V10.2.2 Global Multi-Source Image Fallback (Zero Broken Icon Guarantee) === */
 (function(){
   if (typeof window === 'undefined') return;
   const FALLBACK_CDNS = [
@@ -10028,7 +10028,7 @@ this.toastBanner = null;
             <div class="ns-brand">
               <img onerror="window.__nsImgFallback&&window.__nsImgFallback(this)"  class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V10.2.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V10.2.2</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -10363,7 +10363,7 @@ this.toastBanner = null;
     `;
   }
 
-  /* ==================== M03 社交关系 (V10.2.0 四大独立圈层实装) ==================== */
+  /* ==================== M03 社交关系 (V10.2.2 四大独立圈层实装) ==================== */
   renderM03() {
     const t = this.subTab.M03 || 'gov';
     const allies = this.stat.互动与通知?.政商人脉 || [];
@@ -12053,7 +12053,7 @@ this.toastBanner = null;
   }
 
 
-  /* ==================== V10.2.0 交互式通知中心弹窗 ==================== */
+  /* ==================== V10.2.2 交互式通知中心弹窗 ==================== */
   renderNotifModal() {
     const list = this.stat.互动与通知?.未读通知 || [];
     const encs = this.stat.互动与通知?.待处理偶遇弹窗 || [];
@@ -13031,7 +13031,7 @@ this.emitSync('submit_todos', summary);
 
 function syncStandaloneMountStyle(mount, app) {
   if (!mount || mount.id !== 'nanse-standalone-mount') return;
-  // V10.2.0 铁律：隐藏时 display:none 彻底消失；显示时容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000），绝不阻挡点击 SillyTavern！
+  // V10.2.2 铁律：隐藏时 display:none 彻底消失；显示时容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000），绝不阻挡点击 SillyTavern！
   const disp = (app && app.orbVisible === false) ? 'display:none;' : 'display:block;';
   mount.style.cssText = 'position:fixed;inset:0;z-index:2800;pointer-events:none;overflow:visible;background:transparent;' + disp;
 }
@@ -13237,7 +13237,7 @@ if (typeof window !== 'undefined') {
 
 ;(function initNanseV101RoleExtensions() {
   'use strict';
-  // V10.2.0 全角色多态档案摘要生成器（支持男模业绩技能/工作人员职能/父母亲友态度/贵宾客户偏好/行业商界）
+  // V10.2.2 全角色多态档案摘要生成器（支持男模业绩技能/工作人员职能/父母亲友态度/贵宾客户偏好/行业商界）
   window.formatNanseNpcRoleSummary = function (npc) {
     if (!npc || typeof npc !== 'object') return [];
     const lines = [];
@@ -13322,7 +13322,7 @@ if (typeof window !== 'undefined') {
     },
     buildAuxPatchPrompt(latestTurnSummary) {
       return [
-        '【V10.2.0 后台副模型静默 MVU 增量结算指令】',
+        '【V10.2.2 后台副模型静默 MVU 增量结算指令】',
         '请仅输出 <UpdateVariable> 增量块（使用 _.set / _.assign / _.insert），禁止输出任何剧情正文。',
         '必须核对并更新：1) 世界状态时段与精力；2) 出场角色的 人物实况与关系网（当前实时位置/今日情绪/最近动态/个人关系网）；3) 男模业绩技能、工作人员KPI、普通客户消费与跨界转化潜力、身份演变与晋升进度；4) 资金流水与未读通知队列。',
         '本回合剧情要点（仅内存瞬时传递，不落盘）：',
