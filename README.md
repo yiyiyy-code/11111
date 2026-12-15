@@ -1,21 +1,19 @@
-# 《女帝·男色经济模拟器》V7.0.0 完整前端与图床仓库
+# 《女帝·男色经济模拟器》 V10.2.0（高定文游级纯状态栏）
 
-本仓库为 **SillyTavern 1.18.0+ / 酒馆助手（TavernHelper）/ MVU** 配套的 V7.0.0 全量前端与视觉资产仓库，可直接全量覆盖上传至 `yiyiyy-code/11111`（`main` 分支）。
+SillyTavern 官方 **MVU Zod 4** 架构 · 现代易次元高自由度都市商战视觉小说状态栏（零手机冗余代码 · 零明文 API Key · 零聊天记录存储）。
 
-## 目录结构
+## 玩家安装与一键自动更新（零配置）
 
-- `assets/`：全量视觉资产（`137` 男 + `167` 女 = `304` 张 1:1 高定立绘 `.webp`、`18` 张临川市 1+8 昼夜地图、`8` 张 UI 视觉图）
-- `dist/`：生产环境单文件构建产物（由酒馆通过 jsDelivr CDN 直接加载）：
-  - `dist/nanse-ui.v7.css`
-  - `dist/nanse-ui.v7.js`
-  - `dist/nanse-icons.v7.js`（202 枚 Phosphor 2.1.1 内联 SVG 图标）
-- `src/`：前端、数值引擎与世界数据源码（`manifest/`、`engine/`、`data/`、`ui/`）
-- `sillytavern/`：配套的 6 条正则（`regexes_v7.json`）、62 条世界书（`worldbook_v7.json`）、酒馆助手并发互斥桥接脚本（`tavern_helper_v7.js`）
-- `tests/`：自动化数值与架构门禁校验（`node tests/test_phase1.mjs`）
-- `index.html` / `preview-v7.html`：本地或 GitHub Pages 离线预览入口
+1. 打开 SillyTavern → 顶部 **扩展（Extensions）** → **安装扩展（Install Extension）**。
+2. 粘贴仓库地址：`https://github.com/yiyiyy-code/11111`，点击安装（酒馆自动 `git clone` 完整代码与全部 554 张优化高清图绘）。
+3. 导入一体化角色卡 **`男色经济模拟器_V10.2.0_一体化完整角色卡.png`**（内嵌 69 条世界书、全部正则、Zod 4 变量脚本与九步开局向导）。
+4. 后续版本更新：因已内置官方 `"auto_update": true` 与固定入口路径（`index.js` / `dist/nanse-ui.css` / `dist/nanse-ui.js`），直接在酒馆扩展管理中点击 **更新** 即可一键自动同步。
 
-## 使用方式（2 步部署）
+## V10.2.0 核心升级亮点
 
-1. **替换 GitHub 全仓库**：将本目录全部文件推送到 `yiyiyy-code/11111` 的 `main` 分支，jsDelivr CDN 自动生效：
-   `https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/`
-2. **导入酒馆**：将配套的 `男色经济模拟器_V7.0.0_全合一.json` 直接导入 SillyTavern 即可开始游玩（角色卡已内置正则、世界书与酒馆助手同步脚本）。
+- **官方自动更新双保险**：`manifest.json` 启用 `"auto_update": true` + 固定无版本号入口路径 + 无冲突 `.gitattributes` + `index.js` 远端最新 Commit SHA 零缓存热更新兜底。
+- **554 张高清图绘零破图全链路**：全量资产已无损瘦身托管至 `assets/`，运行时按 **自定义 URL → 本地拓展(0ms) → fastly.jsdelivr.net@SHA → raw.githubusercontent.com → 黑金高定 SVG** 四级自动接力，彻底杜绝破图。
+- **不规则高定文游主舞台 & 自适应立绘引擎**：主舞台底景自动绑定当前居住的 32 套住所实景图（支持白天/黑夜切换），中空双翼顶栏 + 错层斜切画报框 + 阶梯斜切玻璃行动刃 + 中央菱形罗盘 Dock；自动识别 `1:1` 方形立绘与竖版立绘，零裁剪、零拉伸。
+- **菱形罗盘悬浮球安全区钳位**：百分比锚点 `(rx, ry)` + 视口 `resize` 实时安全区钳位，PC 缩小/分屏永不掉出屏幕，支持双击归位与魔法棒显隐。
+- **9 步开局向导 + 22 字段 `NPC档案库` + 五层防漏 MVU Zod 4 引擎**：新增第 8 步「世界信息初始化配置」，首回合 AI 自动生成完整临川世界、6–15 名 22 字段 NPC、竞品公司与实时热搜；日常回合采用「1 蓝灯总纲 + 7 绿灯域规则」按需注入 + Zod 4 全容错 + 回合末完整性体检一键补全。
+- **安全性 PLUS（隐私红线）**：彻底移除所有明文 API Key 输入与 `localStorage` 密钥存储，启动自动销毁旧版残留密钥，严禁持久化或导出任何聊天记录，仅通过 SillyTavern 原生连接通道桥接。

@@ -1,10 +1,4 @@
-# Force consistent LF line endings so Windows git pull never fails with dirty CRLF diffs
-* text=auto eol=lf
-*.json text eol=lf
-*.js text eol=lf
-*.html text eol=lf
-*.css text eol=lf
-*.md text eol=lf
-*.png binary
 *.webp binary
+*.png binary
 *.jpg binary
+*.zip binary

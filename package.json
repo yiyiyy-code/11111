@@ -1,5 +1,7 @@
 {
-  "name": "nanse-economy-simulator",
-  "version": "8.6.1",
-  "private": true
+  "name": "nanse-economy-simulator-st-extension",
+  "version": "10.2.0",
+  "description": "《女帝·男色经济模拟器》V10.2.0 SillyTavern 官方 MVU Zod 4 高定文游纯状态栏拓展",
+  "main": "index.js",
+  "repository": "https://github.com/yiyiyy-code/11111"
 }

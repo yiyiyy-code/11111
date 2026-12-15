@@ -1,0 +1,26 @@
+{
+  "version": "10.2.0",
+  "tag": "V10.2.0",
+  "buildDate": "2026-12-15",
+  "assetsCount": 554,
+  "features": [
+    "auto_update_true",
+    "live_sha_hot_reload",
+    "four_tier_zero_broken_image",
+    "asymmetric_yiciyuan_stage",
+    "adaptive_1to1_portrait_frame",
+    "orb_viewport_safe_clamp",
+    "nine_step_world_init_wizard",
+    "npc_dossier_22_fields_zod4",
+    "five_layer_mvu_complete_update",
+    "zero_apikey_zero_chatlog_privacy_plus",
+    "polymorphic_npc_5_role_extensions",
+    "male_model_skills_kpi_traits",
+    "staff_family_vip_industry_profiles",
+    "ten_round_verified_audit",
+    "regular_customer_profile_and_conversion",
+    "cross_role_transition_and_5tier_promotion",
+    "npc_live_status_and_social_web",
+    "safe_host_aux_model_realtime_mvu_bridge"
+  ]
+}
