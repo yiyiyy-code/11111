@@ -42,7 +42,6 @@ import {
   RESIDENCES_CATALOG,
   getResidenceById,
 } from '../data/world-data.v7.js';
-import { NansePhoneApp } from './phone.v7.js';
 import {
   svgLineChart,
   svgDonutChart,
@@ -139,6 +138,14 @@ export class NanseStatusBarUI {
     this.stat = options.initialStat ? migrateV6ToV7(options.initialStat) : createDefaultStatData({ 难度模式: '均衡标准' });
 
     this.collapsed = Boolean(options.collapsed);
+    this.orbVisible = options.orbVisible !== false;
+    this.panelScale = 1;
+    if (typeof window !== 'undefined') {
+      try {
+        const sc = parseFloat(localStorage.getItem('nanse_win_scale') || '1');
+        if (Number.isFinite(sc) && sc >= 0.65 && sc <= 1.25) this.panelScale = sc;
+      } catch (_) {}
+    }
     this.domainId = 'dashboard';
     this.routeId = 'M01_DASHBOARD';
     this.activeShopHotspot = null;
@@ -165,8 +172,7 @@ export class NanseStatusBarUI {
     this.todoQueue = [];
     this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-    this.pendingModalQueue = [];
+this.pendingModalQueue = [];
     this.encounterModal = null;
     this.imageEditor = null;
     this.settingsOpen = false;
@@ -231,8 +237,7 @@ export class NanseStatusBarUI {
     this.m24DrawerEmpId = null;
     this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-    this.toastBanner = null;
+this.toastBanner = null;
     if (nextStat) this.setStat(nextStat);
     else this.render();
   }
@@ -324,6 +329,12 @@ export class NanseStatusBarUI {
     const resBgUrl = this.getAsset(curResId, curResId);
     const pImg = this.getAsset(p.基本信息.立绘ID, 'player:avatar');
 
+    // 魔法棒关闭悬浮球状态：彻底隐藏悬浮球与面板，无任何残留
+    if (!this.orbVisible) {
+      this.mountEl.innerHTML = `<div class="nanse-root ns-is-hidden" data-nanse-v7="1"></div>`;
+      return;
+    }
+
     // 折叠态：可拖拽黑金悬浮小球（多楼层消息去重，仅最新楼层渲染固定悬浮球）
     if (this.collapsed) {
       const badgeCount = this.pendingModalQueue.length + this.todoQueue.length;
@@ -338,13 +349,9 @@ export class NanseStatusBarUI {
         } catch (_) {}
       }
       this.mountEl.innerHTML = `
-        <div class="nanse-root" data-nanse-v7="1">
-          <div class="ns-orb-placeholder">
-            <span>${ic('crown', '', 13)} 女帝状态栏已收起 · D${t.累计天数} ${slotLabel(t.当前槽位)} · ${fmtMoney(p.资产.现金)}</span>
-            <button class="ns-btn sm primary" data-act="toggle-collapse">${ic('arrows-out', '', 12)} 展开面板</button>
-          </div>
+        <div class="nanse-root ns-is-collapsed" data-nanse-v7="1">
           ${isPrimaryOrb ? `
-            <div class="ns-floating-orb" id="ns-floating-orb" style="${orbStyle}" title="点击展开女帝状态栏（可拖拽位置）">
+            <div class="ns-floating-orb" id="ns-floating-orb" style="${orbStyle}" title="点击展开女帝状态栏（可上下左右拖拽）">
               <div class="ns-floating-orb-ring">
                 <img class="ns-floating-orb-avatar" src="${esc(pImg)}" alt="女帝">
                 ${badgeCount > 0 ? `<span class="ns-floating-orb-badge">${badgeCount}</span>` : ''}
@@ -352,7 +359,6 @@ export class NanseStatusBarUI {
               <div class="ns-floating-orb-pill">D${t.累计天数} · ${fmtMoney(p.资产.现金)}</div>
             </div>
           ` : ''}
-          ${this.phone.render()}
         </div>
       `;
       this.bindEvents();
@@ -362,15 +368,32 @@ export class NanseStatusBarUI {
     const activeDom = MODULE_DOMAINS.find(d => d.id === this.domainId) || MODULE_DOMAINS[0];
     const unread = (this.stat.互动与通知?.未读通知 || []).filter(n => !n.已读).length;
 
+    let winStyle = `--ns-scale:${this.panelScale};`;
+    let winDraggedCls = '';
+    if (typeof window !== 'undefined') {
+      try {
+        const sp = JSON.parse(localStorage.getItem('nanse_win_pos') || 'null');
+        if (sp && Number.isFinite(sp.left) && Number.isFinite(sp.top)) {
+          const vw = window.innerWidth || 1024;
+          const vh = window.innerHeight || 760;
+          const left = Math.max(4, Math.min(vw - 120, Math.round(sp.left)));
+          const top = Math.max(4, Math.min(vh - 80, Math.round(sp.top)));
+          winStyle = `--ns-scale:${this.panelScale};left:${left}px;top:${top}px;`;
+          winDraggedCls = 'ns-dragged';
+        }
+      } catch (_) {}
+    }
+
     this.mountEl.innerHTML = `
       <div class="nanse-root ${this.lowMotion ? 'ns-low-motion' : ''}" data-nanse-v7="1">
-        <div class="ns-stage">
+        <div class="ns-window-shell ${winDraggedCls}" id="ns-window-shell" style="${winStyle}">
+        <div class="ns-stage theme-${esc(p.界面配置?.当前视觉主题 || 'obsidian_gold')} ${(this.routeId === 'M24_RELATION' || this.routeId === 'M25_INTIMACY') ? 'route-m24' : ''} ${(this.routeId === 'M08_FORMATS' || this.routeId === 'M28_LUXURY' || this.routeId === 'M29_SETTINGS') ? 'route-luxury' : ''}">
           <!-- 顶栏 -->
           <header class="ns-topbar">
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.75;">V7.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.0</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -384,8 +407,14 @@ export class NanseStatusBarUI {
               ${this.navHistory.length > 0 ? `<button class="ns-btn sm" data-act="go-back" title="返回上一页">← 返回</button>` : ""}
               <button class="ns-btn sm primary" data-act="advance-slot">${ic('clock', '', 13)} 推进2h</button>
               <button class="ns-btn sm" data-act="open-notif" title="通知中心">${ic('bell', '', 14)}${unread > 0 ? `(${unread})` : ''}</button>
+              <span class="ns-zoom-group" title="缩放面板大小">
+                <button class="ns-zoom-btn" data-act="zoom-out" title="缩小">−</button>
+                <span class="ns-zoom-val">${Math.round(this.panelScale * 100)}%</span>
+                <button class="ns-zoom-btn" data-act="zoom-in" title="放大">+</button>
+                <button class="ns-zoom-btn" data-act="zoom-reset" title="重置位置与缩放">⌖</button>
+              </span>
               <button class="ns-btn sm" data-act="open-settings" title="设置">${ic('gear-six', '', 14)}</button>
-              <button class="ns-btn sm" data-act="toggle-collapse" title="折叠">${ic('arrows-in', '', 14)}</button>
+              <button class="ns-btn sm" data-act="toggle-collapse" title="收起为悬浮球">${ic('arrows-in', '', 14)}</button>
             </div>
           </header>
 
@@ -431,16 +460,15 @@ export class NanseStatusBarUI {
           ${this.activeHotspotDrawer ? this.renderHotspotDrawer() : ''}
           ${this.activeShopHotspot ? this.renderShopHotspotDrawer() : ''}
           ${this.m24DrawerEmpId ? this.renderM24Drawer() : ''}
+          ${this.encounterModal ? this.renderEncounterModal() : ''}
+          ${this.imageEditor ? this.renderImageEditorModal() : ''}
+          ${this.settingsOpen ? this.renderSettingsModal() : ''}
+          ${this.openShopWizard ? this.renderOpenShopWizardModal() : ''}
+          ${this.day0Wizard ? this.renderDay0WizardModal() : ''}
+          ${this.assetAssignModal ? this.renderAssetAssignModal() : ''}
+          ${this.crisisModal ? this.renderCrisisModal() : ''}
         </div>
-
-        ${this.encounterModal ? this.renderEncounterModal() : ''}
-        ${this.imageEditor ? this.renderImageEditorModal() : ''}
-        ${this.settingsOpen ? this.renderSettingsModal() : ''}
-        ${this.openShopWizard ? this.renderOpenShopWizardModal() : ''}
-        ${this.day0Wizard ? this.renderDay0WizardModal() : ''}
-        ${this.assetAssignModal ? this.renderAssetAssignModal() : ''}
-        ${this.crisisModal ? this.renderCrisisModal() : ''}
-          ${this.phone.render()}
+        </div>
       </div>
     `;
     this.bindEvents();
@@ -498,6 +526,17 @@ export class NanseStatusBarUI {
     const dramaEmps = emps.filter(e => (e.包养与六维情感?.醋意 || 0) >= 75 || (e.包养与六维情感?.狗仔风险 || 0) >= 70);
 
     return `
+      <div class="ns-empress-card">
+        <div>
+          <div class="ns-empress-card-title">✦ EMPRESS BLACK GOLD · 女帝私人黑金账户</div>
+          <div style="font-size:11.5px;color:#d6c7a9;margin-top:4px;">${esc(p.基本信息.姓名)} · ${esc(p.声望.身份等级)} · ${esc(p.声望.当前称谓)}（阶段 ${p.声望.企业阶段}/4）</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#d4af37;">可用流动现金</div>
+          <div class="ns-empress-card-amt">${fmtMoney(p.资产.现金)}</div>
+        </div>
+      </div>
+
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
           <div style="font-size:12px;color:var(--ns-gold-bright);font-weight:700;">👑 ${esc(p.声望?.身份等级 || 'Lv.1 新晋主理人')} · ${esc(p.声望?.当前称谓 || '')}</div>
@@ -870,45 +909,28 @@ export class NanseStatusBarUI {
               const check = canAccessLocation(this.stat, l.id, l.districtId);
               const owned = allShops.filter(s => s.基础信息.建筑ID === l.id);
               const topTier = owned.reduce((m, s) => Math.max(m, s.经营与装修?.装修档次 || 1), 0);
+              const col = idx % 4;
+              const row = Math.floor(idx / 4);
+              const lx = 14 + col * 23;
+              const ly = 22 + row * 38;
               return `
-                <button class="ns-map-pin ${topTier ? `shop-pin tier-${topTier}` : ''}" style="left:${14 + (idx % 4) * 23}%;top:${24 + Math.floor(idx / 4) * 40}%;opacity:${check.ok ? '1' : '0.68'};" data-act="enter-l3" data-id="${l.id}">
+                <button class="ns-map-pin ${topTier ? `shop-pin tier-${topTier}` : ''}" style="left:${lx}%;top:${ly}%;opacity:${check.ok ? '1' : '0.68'};" data-act="enter-l3" data-id="${l.id}">
                   ${ic(check.ok ? (topTier ? 'storefront' : 'buildings') : 'lock-key', '', 12)} <span class="ns-pin-label">${esc(l.name)}${owned.length ? ` [已开${owned.length}店·T${topTier}]` : (!check.ok ? ' [闭馆]' : (isNight && l.nightBonus ? ' [+30%]' : ''))}</span>
+                </button>
+                <button class="ns-map-pin shop-open-pin" style="left:${Math.min(88, lx + 4)}%;top:${Math.min(86, ly + 13)}%;" data-act="open-shop-at-loc" data-dist="${dist.id}" data-loc="${l.id}" title="在${esc(l.name)}选址开店">
+                  ${ic('plus', '', 11)} <span class="ns-pin-label">开店点·${esc(l.name)}</span>
                 </button>
               `;
             }).join('') + allShops.filter(s => s.基础信息.区域ID === dist.id).map((sh, sIdx) => {
               const lvl = sh.经营与装修?.装修档次 || 1;
               const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
               return `
-                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 27}%;top:82%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
+                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 27}%;top:88%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
                   ${ic(lvl >= 3 ? 'crown' : 'storefront', '', 12)} <span class="ns-pin-label">入店·${esc(sh.基础信息.名称)} [T${lvl} ${esc(form.mapBadge)}]</span>
                 </button>
               `;
             }).join(''),
           })}
-          <div class="ns-grid-4">
-            ${distLocs.map(l => {
-              const check = canAccessLocation(this.stat, l.id, l.districtId);
-              const owned = allShops.filter(s => s.基础信息.建筑ID === l.id);
-              const firstShop = owned[0];
-              const firstForm = firstShop ? getShopTierForm(firstShop.基础信息.业态 || firstShop.基础信息.板块, firstShop.经营与装修?.装修档次 || 1) : null;
-              return `
-                <div class="ns-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                    <strong style="color:var(--ns-gold-bright);font-size:12px;">${esc(l.name)}</strong>
-                    <span class="ns-tag">${esc(l.hoursText)}</span>
-                  </div>
-                  <div style="font-size:11px;color:var(--ns-text-dim);margin-bottom:8px;">${esc(l.category)} · 4个位点${firstForm ? ` · 己方T${firstForm.tier}(${esc(firstForm.formName)})` : ''}</div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="ns-btn sm ${check.ok ? 'primary' : ''}" data-act="enter-l3" data-id="${l.id}" ${check.ok ? '' : 'disabled'}>
-                      ${check.ok ? '探索 L3' : check.reason}
-                    </button>
-                    <button class="ns-btn sm" data-act="open-shop-at-loc" data-dist="${dist.id}" data-loc="${l.id}">${ic('plus', '', 12)} 开店</button>
-                    ${firstShop ? `<button class="ns-btn sm primary" data-act="goto-shop-detail" data-id="${esc(firstShop.基础信息.id)}">${ic('storefront', '', 12)} 入店</button>` : ''}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
         ` : ''}
 
         ${this.mapLevel === 'L3' ? `
@@ -922,7 +944,19 @@ export class NanseStatusBarUI {
               <button class="ns-map-pin ${this.activeHotspotDrawer?.hsId === h.id ? 'active' : ''}" style="left:${h.xPct}%;top:${h.yPct}%" data-act="open-hotspot" data-loc="${loc.id}" data-hid="${h.id}">
                 <span>${['①','②','③','④'][i]}</span> ${ic(h.icon, '', 12)} <span class="ns-pin-label">${esc(h.label)}</span>
               </button>
-            `).join(''),
+            `).join('') + `
+              <button class="ns-map-pin shop-open-pin" style="left:82%;top:84%;" data-act="open-shop-at-loc" data-dist="${loc.districtId}" data-loc="${loc.id}" title="在此建筑选址开新店">
+                ${ic('plus', '', 12)} <span class="ns-pin-label">开店点 · 在此开新店</span>
+              </button>
+            ` + locOwnedShops.map((sh, sIdx) => {
+              const lvl = sh.经营与装修?.装修档次 || 1;
+              const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
+              return `
+                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 24}%;top:84%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
+                  ${ic(lvl >= 3 ? 'crown' : 'storefront', '', 12)} <span class="ns-pin-label">入店·${esc(sh.基础信息.名称)} [T${lvl}]</span>
+                </button>
+              `;
+            }).join(''),
           })}
           <!-- 手机窄屏 (<640px) 与快捷 2x2 胶囊栏 -->
           <div class="ns-hs-capsule-grid">
@@ -932,19 +966,6 @@ export class NanseStatusBarUI {
                 <span class="ns-tag" style="margin-left:auto;">范式${esc(h.paradigm || 'A')}</span>
               </button>
             `).join('')}
-          </div>
-          <div class="ns-card" style="margin-bottom:10px;">
-            <div class="ns-card-header">
-              <div class="ns-card-title">${ic('storefront', '', 15)} ${esc(loc.name)} · 店点快捷操作（开店 / 入店）</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="ns-btn sm primary" data-act="open-shop-at-loc" data-dist="${loc.districtId}" data-loc="${loc.id}">${ic('plus', '', 13)} 在此地开新店</button>
-                ${locOwnedShops.map(sh => {
-                  const lvl = sh.经营与装修?.装修档次 || 1;
-                  const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
-                  return `<button class="ns-btn sm" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">${ic('storefront', '', 13)} 入店：${esc(sh.基础信息.名称)} (T${lvl}·${esc(form.formName)})</button>`;
-                }).join('')}
-              </div>
-            </div>
           </div>
           <div class="ns-card">
             <div class="ns-card-header">
@@ -2273,19 +2294,125 @@ export class NanseStatusBarUI {
 
   renderOpenShopWizardModal() {
     const w = this.openShopWizard || {};
+    const step = Math.max(1, Math.min(6, Number(w.step || 1)));
     const selDist = w.dist || this.selectedDistrictId || 'd01';
     const selLoc = w.loc || this.selectedLocationId || '';
-    const selFmt = w.fmt || '';
+    const selFmt = w.fmt || (BUSINESS_FORMATS[0] ? BUSINESS_FORMATS[0].name : '轻奢男模咖啡馆');
+    const leaseYears = Number(w.leaseYears || 1);
+    const decorTier = Number(w.decorTier || 1);
+    const decorStyle = w.decorStyle || '暗黑鎏金';
+    const rooms = Number(w.rooms || 4);
+    const shopName = w.name || '临川新锐概念店';
+    const hours = w.hours || '夜间';
+    const pricing = w.pricing || '轻奢标准';
+    const managerId = w.managerId || '';
+    const licenseMode = w.licenseMode || '常规办理';
+
+    const distObj = DISTRICTS.find(d => d.id === selDist) || DISTRICTS[0];
+    const fmtObj = BUSINESS_FORMATS.find(f => f.name === selFmt) || BUSINESS_FORMATS[0];
+    const baseRent = Math.round(((distObj && distObj.baseRent) || 8000) * (leaseYears === 3 ? 0.9 : leaseYears === 2 ? 0.95 : 1.0));
+    const deposit = baseRent * 3;
+    const decorCosts = { 1: 50000, 2: 120000, 3: 280000, 4: 600000 };
+    const decorCost = (decorCosts[decorTier] || 50000) + Math.max(0, rooms - 2) * 8000;
+    const expFee = licenseMode === '加急通道' ? 15000 : 0;
+    const totalCost = deposit + baseRent + decorCost + expFee;
+    const cash = Number(this.stat.玩家角色?.资产?.现金 || 0);
+    const canAfford = cash >= totalCost;
+    const steps = ['1.选址铺位', '2.业态定位', '3.装潢设施', '4.命名门头', '5.人事证照', '6.清算签章'];
+
     return `
-      <div class="ns-modal-backdrop">
-        <div class="ns-modal">
-          <div class="ns-card-header"><div class="ns-card-title">${ic('storefront', '', 16)} 6 步选址开店向导</div><button class="ns-btn sm" data-act="close-shop-wizard">${ic('x-circle', '', 14)}</button></div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">门店名称</label><input class="ns-input" id="ns-sw-name" value="临川新锐概念店"></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">选择区域</label><select class="ns-select" id="ns-sw-dist">${DISTRICTS.map(d => `<option value="${d.id}" ${d.id === selDist ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">绑定地图建筑位点（选填）</label><select class="ns-select" id="ns-sw-loc"><option value="">自动匹配当前区域店点</option>${LOCATIONS.map(l => `<option value="${l.id}" ${l.id === selLoc ? 'selected' : ''}>${l.id} · ${l.name}</option>`).join('')}</select></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">选择业态 (32选1 · 含4阶升级形态)</label><select class="ns-select" id="ns-sw-fmt">${BUSINESS_FORMATS.map(f => `<option value="${esc(f.name)}" ${f.name === selFmt ? 'selected' : ''}>${esc(f.name)} (客单¥${f.baseTicket})</option>`).join('')}</select></div>
-            <button class="ns-btn primary" data-act="confirm-open-shop">确认并加入待办圈</button>
+      <div class="ns-modal-backdrop" data-act="backdrop-close-modal">
+        <div class="ns-modal" onclick="event.stopPropagation()">
+          <div class="ns-card-header">
+            <div class="ns-card-title">${ic('storefront', '', 16)} F01 · 6 步选址开店向导（Step ${step}/6）</div>
+            <div style="display:flex;gap:6px;">
+              <button class="ns-btn sm" data-act="sw-save-draft" title="暂存草稿至MVU">暂存草稿</button>
+              <button class="ns-btn sm" data-act="close-shop-wizard">${ic('x-circle', '', 14)}</button>
+            </div>
+          </div>
+          <div class="ns-wizard-stepper">
+            ${steps.map((lb, i) => `<div class="ns-step-node ${i + 1 === step ? 'active' : (i + 1 < step ? 'done' : '')}" data-act="sw-goto" data-step="${i + 1}">${lb}</div>`).join('')}
+          </div>
+          <div class="ns-wizard-layout">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${step === 1 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">选择城区</label>
+                  <select class="ns-select" id="ns-sw-dist">${DISTRICTS.map(d => `<option value="${d.id}" ${d.id === selDist ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">绑定地图建筑开店点</label>
+                  <select class="ns-select" id="ns-sw-loc"><option value="">自动匹配当前区域开店点</option>${LOCATIONS.filter(l => l.districtId === selDist).map(l => `<option value="${l.id}" ${l.id === selLoc ? 'selected' : ''}>${l.id} · ${l.name}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">租期方案（押三付一）</label>
+                  <select class="ns-select" id="ns-sw-lease">
+                    <option value="1" ${leaseYears === 1 ? 'selected' : ''}>1 年期（标准租金）</option>
+                    <option value="2" ${leaseYears === 2 ? 'selected' : ''}>2 年期（月租 95 折）</option>
+                    <option value="3" ${leaseYears === 3 ? 'selected' : ''}>3 年期（月租 9 折）</option>
+                  </select></div>
+              ` : ''}
+              ${step === 2 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">核心业态（32 选 1）</label>
+                  <select class="ns-select" id="ns-sw-fmt">${BUSINESS_FORMATS.map(f => `<option value="${esc(f.name)}" ${f.name === selFmt ? 'selected' : ''}>${esc(f.name)}（客单¥${f.baseTicket} · 需名望${f.unlockFame || 0}）</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">营业时段</label>
+                  <select class="ns-select" id="ns-sw-hours">${['日间', '夜间', '全天24H'].map(h => `<option value="${h}" ${hours === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">定价策略</label>
+                  <select class="ns-select" id="ns-sw-pricing">${['亲民走量', '轻奢标准', '高定私享', '黑金会员专供'].map(pr => `<option value="${pr}" ${pricing === pr ? 'selected' : ''}>${pr}</option>`).join('')}</select></div>
+              ` : ''}
+              ${step === 3 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">装修规格档次</label>
+                  <select class="ns-select" id="ns-sw-decor">
+                    <option value="1" ${decorTier === 1 ? 'selected' : ''}>1 档 · 简奢质感（¥50,000）</option>
+                    <option value="2" ${decorTier === 2 ? 'selected' : ''}>2 档 · 精致会所（¥120,000）</option>
+                    <option value="3" ${decorTier === 3 ? 'selected' : ''}>3 档 · 高定私享（¥280,000）</option>
+                    <option value="4" ${decorTier === 4 ? 'selected' : ''}>4 档 · 传世殿堂（¥600,000）</option>
+                  </select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">视觉装潢风格</label>
+                  <select class="ns-select" id="ns-sw-style">${['暗黑鎏金', '新中式雅致', '法式复古', '赛博霓虹', '极简侘寂'].map(st => `<option value="${st}" ${decorStyle === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">私密包厢数（每增 1 间 +¥8,000）</label>
+                  <input class="ns-input" type="number" min="2" max="20" id="ns-sw-rooms" value="${rooms}"></div>
+              ` : ''}
+              ${step === 4 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">门店风雅命名</label>
+                  <input class="ns-input" id="ns-sw-name" value="${esc(shopName)}"></div>
+                <div style="padding:14px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:linear-gradient(135deg,#1b1723,#0f0d14);text-align:center;">
+                  <div style="font-size:10px;letter-spacing:2px;color:#d4af37;">EMPRESS ATELIER · 门头实时预览</div>
+                  <div class="ns-brand-title" style="font-size:18px;margin:6px 0;color:#fff6d6;">${esc(shopName)}</div>
+                  <div style="font-size:11px;color:#b7a98a;">${esc(distObj ? distObj.name : '')} · ${esc(selFmt)} · ${esc(decorStyle)}</div>
+                </div>
+              ` : ''}
+              ${step === 5 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">指派筹备店长（可选）</label>
+                  <select class="ns-select" id="ns-sw-mgr"><option value="">暂不指派（开业后再调配）</option>${(this.stat.员工 || []).map(e => `<option value="${esc(e.身份与立绘.id)}" ${managerId === e.身份与立绘.id ? 'selected' : ''}>${esc(e.身份与立绘.姓名)}（${e.身份与立绘.职级}级 · ${e.身份与立绘.轨道}）</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">营业与特种证照通道</label>
+                  <select class="ns-select" id="ns-sw-lic">
+                    <option value="常规办理" ${licenseMode === '常规办理' ? 'selected' : ''}>常规办理（免费 · 3 天审批）</option>
+                    <option value="加急通道" ${licenseMode === '加急通道' ? 'selected' : ''}>加急通道（¥15,000 · 当日放行）</option>
+                  </select></div>
+              ` : ''}
+              ${step === 6 ? `
+                <div style="padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:rgba(212,175,55,0.06);font-size:12.5px;line-height:1.7;">
+                  <div><strong>拟开业门店：</strong>${esc(shopName)}（${esc(distObj ? distObj.name : selDist)}）</div>
+                  <div><strong>业态与风格：</strong>${esc(selFmt)} · ${esc(decorStyle)} · ${rooms}间包厢 · ${esc(hours)}/${esc(pricing)}</div>
+                  <div><strong>证照通道：</strong>${esc(licenseMode)}</div>
+                  <div style="margin-top:6px;color:${canAfford ? '#86efac' : '#fda4af'};">
+                    ${canAfford ? '✦ 流动资金充足，点击下方鎏金火漆签章即刻写入 MVU 并开业！' : `⚠ 当前现金缺口 ${fmtMoney(totalCost - cash)}，可保留草稿一键前往银行融资。`}
+                  </div>
+                </div>
+                ${!canAfford ? `<button class="ns-btn" data-act="sw-goto-finance">保留草稿 → 前往 M15 银行授信融资</button>` : ''}
+              ` : ''}
+            </div>
+            <aside class="ns-wizard-sidebar">
+              <div style="font-weight:700;color:#f3d97d;margin-bottom:8px;">✦ 实时投资预算测算</div>
+              <div class="ns-wizard-row"><span>租约押金（3月）</span><span>${fmtMoney(deposit)}</span></div>
+              <div class="ns-wizard-row"><span>首月租金</span><span>${fmtMoney(baseRent)}</span></div>
+              <div class="ns-wizard-row"><span>装潢与包厢</span><span>${fmtMoney(decorCost)}</span></div>
+              <div class="ns-wizard-row"><span>证照加急费</span><span>${fmtMoney(expFee)}</span></div>
+              <div class="ns-wizard-row" style="border-bottom:none;font-weight:700;color:#fff6d6;padding-top:8px;"><span>合计首期投入</span><span>${fmtMoney(totalCost)}</span></div>
+              <div class="ns-wizard-row" style="border-bottom:none;color:${canAfford ? '#86efac' : '#fda4af'};"><span>女帝当前现金</span><span>${fmtMoney(cash)}</span></div>
+            </aside>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid rgba(212,175,55,0.2);">
+            <button class="ns-btn" data-act="sw-prev" ${step <= 1 ? 'disabled' : ''}>← 上一步</button>
+            ${step < 6
+              ? `<button class="ns-btn primary" data-act="sw-next">下一步 →</button>`
+              : `<button class="ns-btn ns-wax-seal-btn" data-act="confirm-open-shop" ${canAfford ? '' : 'disabled'}>✦ 鎏金火漆签章开业</button>`}
           </div>
         </div>
       </div>
@@ -2380,10 +2507,59 @@ export class NanseStatusBarUI {
           try { localStorage.setItem('nanse_orb_pos', JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_) {}
         } else {
           this.collapsed = false;
+          if (window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+            try {
+              const fresh = window.NanseBridge.readStat();
+              if (fresh && typeof fresh === 'object') this.stat = migrateV6ToV7(fresh);
+            } catch (_) {}
+          }
           this.render();
         }
       };
     }
+
+    const winShell = root.querySelector('#ns-window-shell');
+    const topBar = root.querySelector('.ns-topbar');
+    if (winShell && topBar) {
+      let wDrag = false, wsx = 0, wsy = 0, wol = 0, wot = 0;
+      topBar.onpointerdown = e => {
+        if (e.target.closest('button, input, select, [data-act], [data-route], .ns-zoom-group')) return;
+        wDrag = true;
+        wsx = e.clientX; wsy = e.clientY;
+        const rect = winShell.getBoundingClientRect();
+        winShell.classList.add('ns-dragged');
+        wol = rect.left;
+        wot = rect.top;
+        winShell.style.left = `${Math.round(wol)}px`;
+        winShell.style.top = `${Math.round(wot)}px`;
+        try { topBar.setPointerCapture(e.pointerId); } catch (_) {}
+      };
+      topBar.onpointermove = e => {
+        if (!wDrag) return;
+        const vw = window.innerWidth || 1024;
+        const vh = window.innerHeight || 760;
+        const nl = Math.max(-Math.round(winShell.offsetWidth * 0.5), Math.min(vw - 100, Math.round(wol + (e.clientX - wsx))));
+        const nt = Math.max(4, Math.min(vh - 64, Math.round(wot + (e.clientY - wsy))));
+        winShell.style.left = `${nl}px`;
+        winShell.style.top = `${nt}px`;
+      };
+      topBar.onpointerup = () => {
+        if (!wDrag) return;
+        wDrag = false;
+        try {
+          localStorage.setItem('nanse_win_pos', JSON.stringify({
+            left: Math.round(parseFloat(winShell.style.left) || 12),
+            top: Math.round(parseFloat(winShell.style.top) || 12)
+          }));
+        } catch (_) {}
+      };
+    }
+
+    root.addEventListener('error', e => {
+      if (e.target && e.target.tagName === 'IMG') {
+        e.target.classList.add('ns-img-broken');
+      }
+    }, true);
 
     const mapVp = root.querySelector('[data-map-viewport="1"]');
     if (mapVp) {
@@ -2464,10 +2640,6 @@ export class NanseStatusBarUI {
   }
 
   handleAction(act, ds, el) {
-    if (act && (act === 'open-phone' || act === 'close-phone' || act.startsWith('phone-'))) {
-      this.phone.handleAction(act, el || { dataset: ds });
-      return;
-    }
     if (act === 'filter-estate-dist') { this.estateDistFilter = ds.id || 'all'; return this.render(); }
     if (act === 'buy-residence') {
       const r = getResidenceById(ds.id);
@@ -2479,6 +2651,21 @@ export class NanseStatusBarUI {
     if (act === 'switch-residence') {
       const res = switchActiveResidence(this.stat, ds.id);
       if (res.ok) this.showToast('已切换当前住所，个人面板背景已自动更新！');
+      return this.render();
+    }
+    if (act === 'zoom-out') {
+      this.panelScale = Math.max(0.65, +(this.panelScale - 0.1).toFixed(2));
+      try { localStorage.setItem('nanse_win_scale', String(this.panelScale)); } catch (_) {}
+      return this.render();
+    }
+    if (act === 'zoom-in') {
+      this.panelScale = Math.min(1.25, +(this.panelScale + 0.1).toFixed(2));
+      try { localStorage.setItem('nanse_win_scale', String(this.panelScale)); } catch (_) {}
+      return this.render();
+    }
+    if (act === 'zoom-reset') {
+      this.panelScale = 1;
+      try { localStorage.removeItem('nanse_win_scale'); localStorage.removeItem('nanse_win_pos'); } catch (_) {}
       return this.render();
     }
     if (act === 'toggle-collapse') { this.collapsed = !this.collapsed; return this.render(); }
@@ -2668,8 +2855,7 @@ export class NanseStatusBarUI {
       this.todoQueue = [];
       this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-      this.emitSync('submit_todos', summary);
+this.emitSync('submit_todos', summary);
       return this.showToast(`已提交待办指令：${summary}`);
     }
 
@@ -2797,7 +2983,54 @@ export class NanseStatusBarUI {
       return this.showToast('图片与取景锚点已写入 MVU 界面配置');
     }
 
-    if (act === 'open-shop-wizard') { this.openShopWizard = { fmt: ds.fmt || '', dist: this.selectedDistrictId, loc: '' }; return this.render(); }
+    if (act === 'backdrop-close-modal') {
+      this.encounterModal = null; this.imageEditor = null; this.settingsOpen = false;
+      this.assetAssignModal = null; this.crisisModal = null;
+      return this.render();
+    }
+    if (act === 'sw-goto' || act === 'sw-next' || act === 'sw-prev' || act === 'sw-save-draft' || act === 'sw-goto-finance') {
+      const w = this.openShopWizard || { step: 1 };
+      const g = id => { const el = this.mountEl && this.mountEl.querySelector(id); return el ? el.value : undefined; };
+      if (g('#ns-sw-dist') !== undefined) w.dist = g('#ns-sw-dist');
+      if (g('#ns-sw-loc') !== undefined) w.loc = g('#ns-sw-loc');
+      if (g('#ns-sw-lease') !== undefined) w.leaseYears = Number(g('#ns-sw-lease')) || 1;
+      if (g('#ns-sw-fmt') !== undefined) w.fmt = g('#ns-sw-fmt');
+      if (g('#ns-sw-hours') !== undefined) w.hours = g('#ns-sw-hours');
+      if (g('#ns-sw-pricing') !== undefined) w.pricing = g('#ns-sw-pricing');
+      if (g('#ns-sw-decor') !== undefined) w.decorTier = Number(g('#ns-sw-decor')) || 1;
+      if (g('#ns-sw-style') !== undefined) w.decorStyle = g('#ns-sw-style');
+      if (g('#ns-sw-rooms') !== undefined) w.rooms = Math.max(2, Math.min(20, Number(g('#ns-sw-rooms')) || 4));
+      if (g('#ns-sw-name') !== undefined) w.name = g('#ns-sw-name').trim() || '临川新锐概念店';
+      if (g('#ns-sw-mgr') !== undefined) w.managerId = g('#ns-sw-mgr');
+      if (g('#ns-sw-lic') !== undefined) w.licenseMode = g('#ns-sw-lic');
+      if (act === 'sw-next') w.step = Math.min(6, (w.step || 1) + 1);
+      if (act === 'sw-prev') w.step = Math.max(1, (w.step || 1) - 1);
+      if (act === 'sw-goto') w.step = Math.max(1, Math.min(6, Number(ds.step) || 1));
+      this.openShopWizard = w;
+      if (!this.stat.玩家角色.界面配置) this.stat.玩家角色.界面配置 = {};
+      this.stat.玩家角色.界面配置.进行中流程草稿 = { 流程类型: 'F01_OPEN_SHOP', 当前步骤: w.step, 草稿数据: w };
+      if (act === 'sw-save-draft') {
+        this.openShopWizard = null;
+        this.emitSync('wizard_draft', '暂存 F01 开店向导草稿');
+        this.showToast('开店草稿已暂存至 MVU，下次打开可继续。');
+        return;
+      }
+      if (act === 'sw-goto-finance') {
+        this.openShopWizard = null;
+        this.emitSync('wizard_draft', '暂存开店草稿并跳转融资');
+        this.navigate('M15_FINANCE');
+        this.showToast('已为您保留开店草稿，请先办理银行授信融资。');
+        return;
+      }
+      return this.render();
+    }
+    if (act === 'set-ui-theme') {
+      if (!this.stat.玩家角色.界面配置) this.stat.玩家角色.界面配置 = {};
+      this.stat.玩家角色.界面配置.当前视觉主题 = ds.theme || 'obsidian_gold';
+      this.emitSync('ui_theme', '切换视觉主题');
+      return this.render();
+    }
+    if (act === 'open-shop-wizard') { const draft = this.stat.玩家角色?.界面配置?.进行中流程草稿; if (draft && draft.流程类型 === 'F01_OPEN_SHOP' && draft.草稿数据 && !ds.fmt) { this.openShopWizard = { ...draft.草稿数据, step: draft.当前步骤 || 1 }; } else { this.openShopWizard = { step: 1, fmt: ds.fmt || '', dist: this.selectedDistrictId, loc: '' }; } return this.render(); }
     if (act === 'open-shop-at-loc') { this.openShopWizard = { fmt: ds.fmt || '', dist: ds.dist || this.selectedDistrictId, loc: ds.loc || this.selectedLocationId }; return this.render(); }
     if (act === 'close-shop-wizard') { this.openShopWizard = null; return this.render(); }
     if (act === 'confirm-open-shop') {
@@ -2843,14 +3076,8 @@ export class NanseStatusBarUI {
 
 function syncStandaloneMountStyle(mount, app) {
   if (!mount || mount.id !== 'nanse-standalone-mount') return;
-  const phoneOpen = !!(app && app.phone && app.phone.isOpen);
-  if (app && !app.collapsed) {
-    mount.style.cssText = 'position:fixed;inset:12px;z-index:2147482900;overflow:auto;pointer-events:auto;background:rgba(10,9,14,0.92);backdrop-filter:blur(8px);border:1px solid rgba(212,175,55,0.35);border-radius:14px;padding:10px;box-shadow:0 18px 60px rgba(0,0,0,0.75);';
-  } else if (phoneOpen) {
-    mount.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:auto;overflow:auto;';
-  } else {
-    mount.style.cssText = 'position:fixed;inset:0;z-index:2147482800;pointer-events:none;overflow:visible;';
-  }
+  // V8.0 铁律：挂载容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000 / 抽屉 / 弹窗），绝不阻挡点击 SillyTavern！
+  mount.style.cssText = 'position:fixed;inset:0;z-index:2800;pointer-events:none;overflow:visible;background:transparent;';
 }
 
 function ensureStandaloneApp(startCollapsed) {
@@ -2880,34 +3107,51 @@ function ensureStandaloneApp(startCollapsed) {
   return app;
 }
 
-function openStandalonePhone(appName = 'home') {
+
+function toggleOrbVisibility() {
   if (typeof document === 'undefined') return null;
-  const app = ensureStandaloneApp(true);
-  if (app.phone) {
-    app.phone.open(appName);
+  // 清理任何残留重复挂载节点，保证全局严格单例
+  const allMounts = document.querySelectorAll('#nanse-standalone-mount');
+  if (allMounts.length > 1) {
+    for (let i = 1; i < allMounts.length; i++) allMounts[i].remove();
   }
+  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
+  const app = ensureStandaloneApp(true);
+  if (!existed) {
+    app.orbVisible = true;
+    app.collapsed = true;
+  } else if (app.orbVisible) {
+    app.orbVisible = false;
+    app.collapsed = true;
+    // 关闭悬浮球时强制清空所有瞬态弹窗/抽屉，杜绝幽灵遮罩层
+    app.encounterModal = null;
+    app.imageEditor = null;
+    app.settingsOpen = false;
+    app.openShopWizard = null;
+    app.day0Wizard = null;
+    app.assetAssignModal = null;
+    app.crisisModal = null;
+    app.todoDrawerOpen = false;
+    app.activeHotspotDrawer = null;
+    app.activeShopHotspot = null;
+    app.m24DrawerEmpId = null;
+  } else {
+    app.orbVisible = true;
+    app.collapsed = true;
+    if (window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+      try {
+        const fresh = window.NanseBridge.readStat();
+        if (fresh && typeof fresh === 'object') app.stat = migrateV6ToV7(fresh);
+      } catch (_) {}
+    }
+  }
+  app.render();
   syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 
 function toggleActivePanel() {
-  if (typeof document === 'undefined') return null;
-  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
-  const app = ensureStandaloneApp(false);
-  if (existed) {
-    app.collapsed = !app.collapsed;
-    if (!app.collapsed && window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
-      try {
-        const fresh = window.NanseBridge.readStat();
-        if (fresh && typeof fresh === 'object') {
-          app.stat = migrateV6ToV7(fresh);
-        }
-      } catch (_) {}
-    }
-    app.render();
-  }
-  syncStandaloneMountStyle(app.mountEl, app);
-  return app;
+  return toggleOrbVisibility();
 }
 
 if (typeof window !== 'undefined') {
@@ -2917,7 +3161,8 @@ if (typeof window !== 'undefined') {
     CDN_BASE,
     createDefaultStatData,
     migrateV6ToV7,
-    openStandalonePhone,
     toggleActivePanel,
+    toggleOrbVisibility,
+    ensureStandaloneApp,
   };
 }

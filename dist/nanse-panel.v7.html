@@ -1,0 +1,89 @@
+<div id="nanse-v7-inline-host" style="margin:0;padding:0;background:transparent;"></div>
+<script>
+(function(){
+  var VER='8.0.0';
+  var CDN='https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
+  var LOCAL='/scripts/extensions/third-party/11111';
+  var hostWin=window, hostDoc=document, isHost=false;
+  try {
+    if (window.parent && window.parent !== window && window.parent.document && window.parent.document.body) {
+      hostWin = window.parent;
+      hostDoc = window.parent.document;
+      isHost = true;
+    }
+  } catch (_) {}
+
+  if (isHost) {
+    try {
+      if (window.frameElement) {
+        window.frameElement.style.height = '0px';
+        window.frameElement.style.minHeight = '0px';
+        window.frameElement.style.border = 'none';
+        window.frameElement.style.display = 'none';
+      }
+    } catch (_) {}
+  }
+
+  function ensureCss(doc) {
+    if (doc.getElementById('nanse-v7-css')) return;
+    var l = doc.createElement('link');
+    l.id = 'nanse-v7-css';
+    l.rel = 'stylesheet';
+    l.href = CDN + '/dist/nanse-ui.v7.css?v=' + VER;
+    l.onerror = function() { l.onerror = null; l.href = LOCAL + '/dist/nanse-ui.v7.css?v=' + VER; };
+    doc.head.appendChild(l);
+  }
+
+  function loadJs(doc, id, url1, url2, check, cb) {
+    if (check()) return cb();
+    var existing = doc.getElementById(id);
+    if (existing) {
+      var t = setInterval(function(){ if (check()) { clearInterval(t); cb(); } }, 60);
+      setTimeout(function(){ clearInterval(t); cb(); }, 4000);
+      return;
+    }
+    var s = doc.createElement('script');
+    s.id = id;
+    s.src = url1;
+    s.onload = cb;
+    s.onerror = function() {
+      s.remove();
+      var s2 = doc.createElement('script');
+      s2.id = id + '-fb';
+      s2.src = url2;
+      s2.onload = cb;
+      s2.onerror = cb;
+      doc.head.appendChild(s2);
+    };
+    doc.head.appendChild(s);
+  }
+
+  ensureCss(hostDoc);
+  loadJs(hostDoc, 'nanse-v7-icons-js', CDN + '/dist/nanse-icons.v7.js?v=' + VER, LOCAL + '/dist/nanse-icons.v7.js?v=' + VER, function(){ return !!hostWin.NANSE_ICONS; }, function(){
+    loadJs(hostDoc, 'nanse-v7-ui-js', CDN + '/dist/nanse-ui.v7.js?v=' + VER, LOCAL + '/dist/nanse-ui.v7.js?v=' + VER, function(){ return !!hostWin.NanseUI; }, function(){
+      if (!hostWin.NanseUI) return;
+      if (isHost && typeof hostWin.NanseUI.ensureStandaloneApp === 'function') {
+        var existed = !!(hostWin.__NANSE_LATEST_INSTANCE__ || hostWin.__NANSE_STANDALONE_APP__);
+        var app = hostWin.NanseUI.ensureStandaloneApp(true);
+        if (app && !existed) { app.orbVisible = true; app.collapsed = true; }
+        if (app && hostWin.NanseBridge && typeof hostWin.NanseBridge.readStat === 'function') {
+          try {
+            var fresh = hostWin.NanseBridge.readStat();
+            if (fresh && typeof fresh === 'object') {
+              app.stat = hostWin.NanseUI.migrateV6ToV7(fresh);
+              app.render();
+            }
+          } catch (_) {}
+        }
+      } else {
+        var el = document.getElementById('nanse-v7-inline-host');
+        if (!el) return;
+        var st = hostWin.NanseBridge && hostWin.NanseBridge.readStat ? hostWin.NanseBridge.readStat() : null;
+        var app2 = new hostWin.NanseUI.NanseStatusBarUI({ mountEl: el, initialStat: st, collapsed: true });
+        app2.mount(el);
+        hostWin.__NANSE_LATEST_INSTANCE__ = app2;
+      }
+    });
+  });
+})();
+</script>

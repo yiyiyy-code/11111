@@ -1,0 +1,119 @@
+<style>
+.ns-intro-card{box-sizing:border-box;width:100%;max-width:720px;margin:8px auto;padding:16px 18px;border-radius:14px;background:radial-gradient(circle at top right,#231a2f 0%,#121018 72%);border:1px solid rgba(212,175,55,0.48);color:#f3ede0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 12px 36px rgba(0,0,0,0.58);}
+.ns-intro-card *{box-sizing:border-box;}
+.ns-intro-title{font-family:"Songti SC","SimSun","STSong",serif;font-size:18px;font-weight:700;color:#f5dc8c;margin:0 0 4px;}
+.ns-intro-sub{font-size:12px;color:#b8ae99;margin:0 0 14px;}
+.ns-intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;}
+.ns-intro-field label{display:block;font-size:11.5px;color:#d6c496;margin-bottom:4px;font-weight:600;}
+.ns-intro-field input,.ns-intro-field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(212,175,55,0.35);background:rgba(10,9,15,0.85);color:#f5efe2;font-size:13px;outline:none;}
+.ns-intro-field input:focus,.ns-intro-field select:focus{border-color:#f3d97d;}
+.ns-intro-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(212,175,55,0.2);}
+.ns-intro-btn{padding:9px 18px;border-radius:999px;border:1px solid rgba(243,217,125,0.7);background:linear-gradient(135deg,#e6c366,#b88c2d);color:#141019;font-size:13px;font-weight:700;cursor:pointer;}
+.ns-intro-btn:hover{filter:brightness(1.08);}
+.ns-intro-status{font-size:12px;color:#9fe0b6;}
+@media (max-width:600px){.ns-intro-card{padding:12px;}.ns-intro-grid{grid-template-columns:1fr;}}
+</style>
+<div class="ns-intro-card" id="ns-intro-wizard">
+  <div class="ns-intro-title">临川市 · 女帝开局档案配置</div>
+  <div class="ns-intro-sub">选定你的家世、难度与首店方向，写入官方 MVU 变量后即可在右下角呼出悬浮球状态栏，并直接回复开场剧情。</div>
+  <div class="ns-intro-grid">
+    <div class="ns-intro-field">
+      <label>女主姓名</label>
+      <input id="ni-name" type="text" value="苏晚" maxlength="16">
+    </div>
+    <div class="ns-intro-field">
+      <label>难度模式</label>
+      <select id="ni-diff">
+        <option value="爽文模式">爽文模式（资金充裕·节奏畅快）</option>
+        <option value="均衡标准" selected>均衡标准（推荐·经营与攻略并重）</option>
+        <option value="硬核经营">硬核经营（现金流与竞争高压）</option>
+      </select>
+    </div>
+    <div class="ns-intro-field">
+      <label>出身家世（初始启动资金）</label>
+      <select id="ni-origin">
+        <option value="豪门千金|30000000">豪门千金（¥3000万）</option>
+        <option value="富裕家庭|5000000">富裕家庭（¥500万）</option>
+        <option value="中产优渥|500000" selected>中产优渥（¥50万·默认）</option>
+        <option value="普通家庭|50000">普通家庭（¥5万）</option>
+        <option value="寒门逆袭|0">寒门逆袭（¥0·白手起家）</option>
+      </select>
+    </div>
+    <div class="ns-intro-field">
+      <label>御下风格</label>
+      <select id="ni-style">
+        <option value="铁腕冷峻" selected>铁腕冷峻</option>
+        <option value="温柔腹黑">温柔腹黑</option>
+        <option value="张扬肆意">张扬肆意</option>
+        <option value="优雅从容">优雅从容</option>
+      </select>
+    </div>
+    <div class="ns-intro-field">
+      <label>自家新店业态方向</label>
+      <select id="ni-format">
+        <option value="男仆主题咖啡馆" selected>男仆主题咖啡馆</option>
+        <option value="高端情感陪聊工作室">高端情感陪聊工作室</option>
+        <option value="恋陪沉浸剧本杀馆">恋陪沉浸剧本杀馆</option>
+        <option value="男色直播与MCN公会">男色直播与MCN公会</option>
+        <option value="江景高定男模清吧">江景高定男模清吧</option>
+      </select>
+    </div>
+    <div class="ns-intro-field">
+      <label>自家新店名称</label>
+      <input id="ni-shop" type="text" value="暮色玫瑰馆" maxlength="20">
+    </div>
+  </div>
+  <div class="ns-intro-actions">
+    <span class="ns-intro-status" id="ni-status">等待确认开局配置...</span>
+    <button class="ns-intro-btn" id="ni-confirm" type="button">确认开局并写入 MVU</button>
+  </div>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('ni-confirm');
+  var stEl = document.getElementById('ni-status');
+  function getApi(){
+    var wins = [window];
+    try { if (window.parent && window.parent !== window) wins.push(window.parent); } catch (_) {}
+    try { if (window.top && window.top !== window) wins.push(window.top); } catch (_) {}
+    for (var i = 0; i < wins.length; i++) {
+      var w = wins[i];
+      if (!w) continue;
+      if (w.TavernHelper && typeof w.TavernHelper.insertOrAssignVariables === 'function') return w.TavernHelper;
+      if (typeof w.insertOrAssignVariables === 'function') return w;
+    }
+    return null;
+  }
+  btn.addEventListener('click', function(){
+    var name = (document.getElementById('ni-name').value || '苏晚').trim();
+    var diff = document.getElementById('ni-diff').value;
+    var origParts = document.getElementById('ni-origin').value.split('|');
+    var origin = origParts[0];
+    var cash = parseInt(origParts[1], 10) || 0;
+    var style = document.getElementById('ni-style').value;
+    var fmt = document.getElementById('ni-format').value;
+    var shopName = (document.getElementById('ni-shop').value || '暮色玫瑰馆').trim();
+    var patch = {
+      stat_data: {
+        '玩家角色': {
+          '基本信息': { '姓名': name, '路线': origin, '家世': origin, '风格': style },
+          '资产': { '现金': cash }
+        },
+        '世界状态': {
+          '难度模式': diff,
+          '初始店铺意向': fmt + ' · ' + shopName
+        }
+      }
+    };
+    var api = getApi();
+    if (api && typeof api.insertOrAssignVariables === 'function') {
+      try { api.insertOrAssignVariables(patch, { type: 'message', message_id: 0 }); } catch (_) {
+        try { api.insertOrAssignVariables(patch, { type: 'chat' }); } catch (__) {}
+      }
+      stEl.textContent = '已写入官方 MVU：' + name + ' · ' + origin + '（¥' + cash.toLocaleString() + '）· ' + diff + '，请直接发送你的第一句行动！';
+    } else {
+      stEl.textContent = '配置已记录（' + name + ' · ' + origin + '），请直接发送你的开局行动！';
+    }
+  });
+})();
+</script>

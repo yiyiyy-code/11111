@@ -1,6 +1,6 @@
 import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
 
-// === 派生计算函数（与 V7 schema.v7.js 100% 一致）===
+// === 派生计算函数（与前端 schema.v7.js / V8 全量规范 100% 一致）===
 function repToTitle(rep) {
   const r = _.clamp(Math.round(rep), 0, 100);
   if (r >= 95) return '临川男色女帝';
@@ -28,7 +28,7 @@ function deriveEnterpriseStage(rep, fame) {
   return 1;
 }
 
-// === 1. 玩家资产子结构 ===
+// === 1. 玩家资产与界面子结构 ===
 const ResidenceSchema = z.object({
   id: z.string().prefault('res_d01_t1'),
   名称: z.string().prefault('老城青砖文创阁楼'),
@@ -38,22 +38,27 @@ const ResidenceSchema = z.object({
   舒适度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(65),
   隐秘度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(60),
   状态: z.enum(['当前自住', '空置', '出租中', '私宠居所']).prefault('当前自住'),
+  入住员工ID: z.string().nullable().prefault(null),
+  月维护费: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
 });
 
 const VehicleSchema = z.object({
   id: z.string().prefault('car_1'),
   名称: z.string().prefault('高定商务座驾'),
+  类型: z.enum(['豪车', '超跑', '游艇', '私人飞机']).prefault('豪车'),
   档次: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 5)).prefault(1),
   购入价: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
   魅力加成: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 20)).prefault(0),
+  使用状态: z.enum(['女帝座驾', '车库停放', '赠予私宠']).prefault('车库停放'),
 });
 
 const WardrobeItemSchema = z.object({
   id: z.string().prefault('cloth_1'),
   名称: z.string().prefault('高定礼服'),
-  类别: z.enum(['礼服', '正装', '配饰', '腕表', '高定珠宝']).prefault('礼服'),
+  类别: z.enum(['礼服', '正装', '配饰', '腕表', '高定珠宝', '高奢藏品']).prefault('礼服'),
   价格: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
   魅力加成: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 20)).prefault(0),
+  来源: z.enum(['精品店购入', '拍卖竞得', '品牌赠礼']).prefault('精品店购入'),
 });
 
 const StockHoldingSchema = z.object({
@@ -70,11 +75,13 @@ const AngelEquitySchema = z.object({
   持股比例: z.coerce.number().transform(v => _.clamp(Number(v), 0, 100)).prefault(5),
   投入本金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
   当前估值: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+  阶段: z.enum(['种子轮', 'A轮', 'B轮', 'Pre-IPO', '已退出']).prefault('A轮'),
 });
 
 const BankLoanSchema = z.object({
   贷款ID: z.string().prefault('loan_1'),
   机构: z.string().prefault('临川商业银行'),
+  抵押物: z.string().prefault('信用授信'),
   剩余本金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
   月利率: z.coerce.number().transform(v => _.clamp(Number(v), 0, 0.2)).prefault(0.01),
   剩余期数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(12),
@@ -94,6 +101,7 @@ const ScheduleItemSchema = z.object({
   槽位: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 47)).prefault(20),
   标题: z.string().prefault('商谈日程'),
   地点: z.string().prefault('临川市'),
+  关联对象ID: z.string().nullable().prefault(null),
   状态: z.enum(['待办', '已完成', '已取消']).prefault('待办'),
 });
 
@@ -106,9 +114,33 @@ const HotSearchSchema = z.object({
 const CrisisSchema = z.object({
   id: z.string().prefault('crisis_1'),
   标题: z.string().prefault('舆论风波'),
+  关联门店ID: z.string().nullable().prefault(null),
   严重度: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 100)).prefault(30),
   剩余处理天数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(3),
+  已选应对方案: z.enum(['未处置', '冷处理观望', '公关撤热搜', '律师函反击', '公益正向洗白']).prefault('未处置'),
+  预算投入: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
   状态: z.enum(['发酵中', '公关中', '已平息']).prefault('发酵中'),
+});
+
+const MarketingCampaignSchema = z.object({
+  id: z.string().prefault('mkt_1'),
+  名称: z.string().prefault('品牌主题企划'),
+  类型: z.enum(['门店促销', '全城热搜买量', '顶流直播专场', '私人晚宴派对', '跨界联名快闪']).prefault('门店促销'),
+  关联门店ID: z.string().nullable().prefault(null),
+  参与员工ID列表: z.array(z.string()).prefault([]),
+  预算: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(20000),
+  剩余天数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(3),
+  预期增幅: z.coerce.number().transform(v => _.clamp(Number(v), 0, 200)).prefault(15),
+  状态: z.enum(['筹备中', '进行中', '已结案']).prefault('进行中'),
+});
+
+const AuctionLotSchema = z.object({
+  id: z.string().prefault('auc_1'),
+  名称: z.string().prefault('稀世高定拍品'),
+  类别: z.enum(['高定珠宝', '稀缺名表', '艺术珍品', '豪宅地皮', '限量超跑', '游艇私飞']).prefault('高定珠宝'),
+  起拍价: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(500000),
+  当前最高价: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(500000),
+  状态: z.enum(['预展中', '竞拍中', '已拍得', '已流拍']).prefault('预展中'),
 });
 
 const TaskItemSchema = z.object({
@@ -121,7 +153,7 @@ const TaskItemSchema = z.object({
 
 const LegalItemSchema = z.object({
   id: z.string().prefault('law_1'),
-  类型: z.enum(['劳动合同', 'NDA保密协议', '租约', '商战纠纷', '税务核查']).prefault('NDA保密协议'),
+  类型: z.enum(['劳动合同', 'NDA保密协议', '租约', '商战纠纷', '税务核查', '竞业限制']).prefault('NDA保密协议'),
   对象: z.string().prefault('相关方'),
   状态: z.enum(['生效中', '处理中', '已结案']).prefault('生效中'),
   涉及金额: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
@@ -146,29 +178,47 @@ const MonthlyArchiveSchema = z.object({
   净利润: z.coerce.number().transform(v => Math.round(v)).prefault(0),
 });
 
-// === 3. 店铺完整结构（严格对应 V7 schema.v7.js 4 大子对象）===
+// === 3. 店铺完整结构（V8 全流程补全，向下 100% 兼容 V7 四大子对象）===
+const LicenseProgressSchema = z.object({
+  证照名: z.string().prefault('营业执照'),
+  通道: z.enum(['常规办理', '加急通道']).prefault('常规办理'),
+  剩余天数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+});
+
 const ShopSchema = z.object({
   基础信息: z.object({
     id: z.string().prefault('shop_1'),
     名称: z.string().prefault('临川门店 1'),
     区域ID: z.enum(['d01', 'd02', 'd03', 'd04', 'd05', 'd06', 'd07', 'd08']).prefault('d01'),
+    所在地点ID: z.string().prefault('loc_01'),
     铺位号: z.string().prefault('◆01'),
     业态ID: z.string().prefault('fmt_01'),
     板块: z.string().prefault('轻奢饮品与陪伴'),
     星级: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 5)).prefault(1),
+    营业状态: z.enum(['筹备中', '装修中', '证照审批中', '试营业', '正常营业', '停业整顿', '已转让']).prefault('正常营业'),
+    营业时段: z.enum(['日间', '夜间', '全天24H']).prefault('夜间'),
+    定价策略: z.enum(['亲民走量', '轻奢标准', '高定私享', '黑金会员专供']).prefault('轻奢标准'),
+    自定义封面图: z.string().nullable().prefault(null),
     开业日期: z.string().prefault('2026-08-18'),
     租约到期日: z.string().prefault('2027-08-18'),
   }),
   经营与装修: z.object({
     装修档次: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 4)).prefault(1),
+    装修风格: z.enum(['暗黑鎏金', '新中式雅致', '法式复古', '赛博霓虹', '极简侘寂']).prefault('暗黑鎏金'),
+    包厢数: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 50)).prefault(4),
+    设备清单: z.array(z.string()).prefault([]),
     原装修投入: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(50000),
     完好度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(100),
     健康度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(85),
     满意度: z.coerce.number().transform(v => _.clamp(Number(v.toFixed(1)), 1.0, 5.0)).prefault(4.5),
+    当前促销活动: z.string().nullable().prefault(null),
   }),
   财务快照: z.object({
     月租金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(5000),
+    租约押金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(15000),
     水电物业: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(1200),
+    日均客流: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+    客单价: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     当日营收: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     本月营收: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     本月净利润: z.coerce.number().transform(v => Math.round(v)).prefault(0),
@@ -178,11 +228,12 @@ const ShopSchema = z.object({
     店长ID: z.string().nullable().prefault(null),
     员工ID列表: z.array(z.string()).prefault([]),
     已持证照: z.array(z.string()).prefault([]),
+    在办证照队列: z.array(LicenseProgressSchema).prefault([]),
     设备状态: z.enum(['正常', '需检修', '故障停业']).prefault('正常'),
   }),
 });
 
-// === 4. 员工完整结构（严格对应 V7 schema.v7.js 4 大子对象）===
+// === 4. 员工完整结构（V8 全流程补全，向下 100% 兼容 V7 四大子对象）===
 const EmployeeSchema = z.object({
   身份与立绘: z.object({
     id: z.string().prefault('emp_1'),
@@ -193,6 +244,11 @@ const EmployeeSchema = z.object({
     国籍: z.enum(['中国', '韩国', '日本', '泰国', '欧美', '混血', '中东·异域']).prefault('中国'),
     职级: z.enum(['D', 'C', 'B', 'A', 'S', 'SS', 'SSS', '传奇']).prefault('D'),
     立绘ID: z.string().prefault('m_cn_01_snow_night'),
+    气质标签: z.array(z.string()).prefault([]),
+    性格特质: z.string().prefault('温和守礼'),
+    来源渠道: z.enum(['星探发掘', '高端猎头', '高校直招', '同行挖角', '偶遇签约']).prefault('星探发掘'),
+    合同年限: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 10)).prefault(3),
+    违约金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(100000),
   }),
   六维职业属性: z.object({
     颜值: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(60),
@@ -205,10 +261,15 @@ const EmployeeSchema = z.object({
   薪酬与绩效: z.object({
     所属门店ID: z.string().nullable().prefault(null),
     月底薪: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(4500),
+    提成比例: z.coerce.number().transform(v => _.clamp(Number(v), 0, 0.6)).prefault(0.15),
+    当前班次: z.enum(['休息', '早班', '晚班', '通宵私宴', '外派通告', '封闭培训']).prefault('晚班'),
+    疲劳度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(10),
     本月流水: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     累计流水: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     在职月数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     培训次数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+    医美改造记录: z.array(z.string()).prefault([]),
+    已解锁技能: z.array(z.string()).prefault([]),
     风控战绩: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     好评率: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(88),
     档期锁定: z.boolean().prefault(false),
@@ -226,6 +287,9 @@ const EmployeeSchema = z.object({
     狗仔风险: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(0),
     月供养金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
     副卡额度: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+    专属居所ID: z.string().nullable().prefault(null),
+    契约签署日期: z.string().nullable().prefault(null),
+    赠礼记录: z.array(z.string()).transform(a => a.slice(-10)).prefault([]),
     已签NDA: z.boolean().prefault(false),
     私宠保护锁有效: z.boolean().prefault(false),
     绑定VIP客户ID: z.string().nullable().prefault(null),
@@ -235,7 +299,7 @@ const EmployeeSchema = z.object({
   })),
 });
 
-// === 5. 客户、竞争对手与互动通知子结构 ===
+// === 5. 客户、竞争对手、招募候选池与互动通知子结构 ===
 const VipCustomerSchema = z.object({
   id: z.string().prefault('vip_1'),
   称呼: z.string().prefault('黑金贵宾'),
@@ -251,7 +315,31 @@ const WorkOrderSchema = z.object({
   客户ID: z.string().prefault('vip_1'),
   类型: z.enum(['投诉', '定制包场', '指名预约', '风控预警']).prefault('定制包场'),
   摘要: z.string().prefault(''),
-  状态: z.enum(['待处理', '已解决', '已忽略']).prefault('待处理'),
+  指派门店ID: z.string().nullable().prefault(null),
+  指派员工ID: z.string().nullable().prefault(null),
+  报价金额: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+  截止日期: z.string().prefault('2026-08-20'),
+  状态: z.enum(['待处理', '已派单', '已解决', '已忽略']).prefault('待处理'),
+});
+
+const CandidateSchema = z.object({
+  id: z.string().prefault('cand_1'),
+  姓名: z.string().prefault('待面试新人'),
+  国籍: z.enum(['中国', '韩国', '日本', '泰国', '欧美', '混血', '中东·异域']).prefault('中国'),
+  预估职级: z.enum(['D', 'C', 'B', 'A', 'S', 'SS', 'SSS', '传奇']).prefault('B'),
+  立绘ID: z.string().prefault('m_cn_01_snow_night'),
+  来源渠道: z.enum(['星探发掘', '高端猎头', '高校直招', '同行挖角', '偶遇签约']).prefault('星探发掘'),
+  期望底薪: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(8000),
+  签约金: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(20000),
+  六维预览: z.object({
+    颜值: z.coerce.number().prefault(70),
+    身材: z.coerce.number().prefault(68),
+    谈吐情商: z.coerce.number().prefault(65),
+    专业技能: z.coerce.number().prefault(60),
+    体能精力: z.coerce.number().prefault(80),
+    商业人气: z.coerce.number().prefault(45),
+  }).prefault({}),
+  过期天数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(5),
 });
 
 const RivalSchema = z.object({
@@ -261,6 +349,7 @@ const RivalSchema = z.object({
   主阵地: z.array(z.string()).prefault([]),
   资金实力: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(10000000),
   敌意度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(25),
+  商战协议状态: z.enum(['竞争', '停战协议', '战略合作', '敌意并购中', '已吞并']).prefault('竞争'),
   近期商战动作: z.string().prefault('观望'),
   被收购股权占比: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(0),
 });
@@ -294,10 +383,11 @@ const CommercialDealSchema = z.object({
   品牌方: z.string().prefault('高奢品牌'),
   报酬: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(50000),
   要求职级: z.enum(['D', 'C', 'B', 'A', 'S', 'SS', 'SSS', '传奇']).prefault('A'),
+  指派员工ID: z.string().nullable().prefault(null),
   状态: z.enum(['可接取', '进行中', '已完成']).prefault('可接取'),
 });
 
-// === 顶层完整 MVU ZOD 4 Schema（7 大不可变顶层键）===
+// === 顶层完整 MVU ZOD 4 Schema（7 大不可变顶层键 · V8 全量无遗漏版）===
 export const Schema = z.object({
   玩家角色: z.object({
     基本信息: z.object({
@@ -361,6 +451,20 @@ export const Schema = z.object({
       自定义图片映射: z.record(z.string(), z.string()).prefault({}),
       图片焦距锚点映射: z.record(z.string(), z.enum(['top', 'center', 'bottom'])).prefault({}),
       新手引导已完成: z.boolean().prefault(false),
+      当前视觉主题: z.enum(['obsidian_gold', 'velvet_rose', 'jade_ink']).prefault('obsidian_gold'),
+      悬浮球位置: z.object({
+        x: z.coerce.number().transform(v => _.clamp(Number(v), 4, 96)).prefault(92),
+        y: z.coerce.number().transform(v => _.clamp(Number(v), 6, 94)).prefault(78),
+      }).prefault({}),
+      面板缩放比例: z.coerce.number().transform(v => _.clamp(Number(v), 0.75, 1.25)).prefault(1.0),
+      动效模式: z.enum(['full', 'reduced']).prefault('full'),
+      上次打开模块: z.string().prefault('M01'),
+      上次打开子页签: z.string().prefault('overview'),
+      进行中流程草稿: z.object({
+        流程类型: z.string().nullable().prefault(null),
+        当前步骤: z.coerce.number().transform(v => _.clamp(Math.round(v), 1, 10)).prefault(1),
+        草稿数据: z.record(z.string(), z.any()).prefault({}),
+      }).prefault({}),
     }),
   }),
 
@@ -383,6 +487,10 @@ export const Schema = z.object({
       热搜榜: z.array(HotSearchSchema).transform(a => a.slice(-10)).prefault([]),
       舆情危机列表: z.array(CrisisSchema).transform(a => a.slice(-10)).prefault([]),
     }),
+    营销与拍卖: z.object({
+      进行中企划: z.array(MarketingCampaignSchema).transform(a => a.slice(-12)).prefault([]),
+      拍卖与藏品池: z.array(AuctionLotSchema).transform(a => a.slice(-15)).prefault([]),
+    }).prefault({}),
     成就与任务: z.object({
       已解锁成就ID: z.array(z.string()).prefault([]),
       进行中任务: z.array(TaskItemSchema).transform(a => a.slice(-15)).prefault([]),
@@ -418,6 +526,7 @@ export const Schema = z.object({
   互动与通知: z.object({
     未读通知: z.array(NoticeSchema).transform(a => a.slice(-15)).prefault([]),
     待处理偶遇弹窗: z.array(EncounterModalSchema).transform(a => a.slice(-1)).prefault([]),
+    待面试候选池: z.array(CandidateSchema).transform(a => a.slice(-12)).prefault([]),
     政商人脉: z.array(ContactPersonSchema).prefault([]),
     商务商单池: z.array(CommercialDealSchema).transform(a => a.slice(-10)).prefault([]),
   }),

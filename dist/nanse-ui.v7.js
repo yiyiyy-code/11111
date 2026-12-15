@@ -1,9 +1,8 @@
-(function(){
+/* 《女帝·男色经济模拟器》V8.0.0 纯状态栏全量打包文件 */
+(function() {
 'use strict';
-/* 《女帝·男色经济模拟器》V7.4.2 Bundled UI + Engine + MVU Bridge */
 
-
-/* === src/manifest/assets-manifest.js === */
+// === src/manifest/assets-manifest.js ===
 /* Auto-generated V7 Plan A Asset Manifest (yiyiyy-code/11111 @ main) */
 const CDN_BASE = "https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main";
 const MAPS = {
@@ -1612,8 +1611,7 @@ function resolveAssetUrl(key, customOverrides = {}, localBase = "") {
 }
 
 
-
-/* === src/engine/schema.v7.js === */
+// === src/engine/schema.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — MVU + Zod 4 契约与 V6→V7 老存档无损迁移层 */
 const TOP_LEVEL_KEYS = Object.freeze([
   '玩家角色',
@@ -2086,8 +2084,7 @@ function validateStatData(stat) {
 }
 
 
-
-/* === src/engine/engine.v7.js === */
+// === src/engine/engine.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — 确定性商业、数值平衡与情感联动引擎 */
 const DISTRICT_CONFIG = Object.freeze({
   d01: { name: '城西老城区', unlockFame: 0, flow: 1.0, power: 0.85, rentRange: [3000, 8000] },
@@ -2557,8 +2554,7 @@ function switchActiveResidence(stat, resId) {
 }
 
 
-
-/* === src/engine/bridge.v7.js === */
+// === src/engine/bridge.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — 并发互斥锁、AI 字段写权限防火墙与三通道交互桥接 */
 const TODO_ACTION_TYPES = Object.freeze([
   'OPEN_SHOP',
@@ -2761,8 +2757,7 @@ if (typeof window !== 'undefined' && !window.NanseBridge) {
 }
 
 
-
-/* === src/data/world-data.v7.js === */
+// === src/data/world-data.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — 严格对齐设计稿 01–07 全量世界数据 (8大区 / 60建筑 / 240位点 / 60偶遇剧本 / 32业态 / M29商城 / 5证照 / 8结局) */
 const DISTRICTS = [
   {
@@ -9480,8 +9475,7 @@ function getResidencesByDistrict(districtId) {
 }
 
 
-
-/* === src/ui/charts.v7.js === */
+// === src/ui/charts.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — 纯 SVG 轻量图表引擎 (折线图 / 环形图 / 四维与六维雷达图，零重型依赖) */
 function svgLineChart(dataA = [12, 18, 15, 24, 30, 28, 38], dataB = [8, 9, 10, 11, 13, 12, 14], w = 300, h = 110) {
   const all = [...dataA, ...dataB, 1];
@@ -9568,747 +9562,8 @@ function svgRadarChart(axes = [{ label: '颜值', val: 80 }, { label: '身材', 
 }
 
 
-
-/* === src/ui/phone.v7.js === */
-/* 《女帝·男色经济模拟器》V7.0.0 — 女帝专属小手机模拟器 (微博 / 小红书 / 微信语音视频红包表情包转账 / 外联API) */
-
-const PHONE_STICKERS = [
-  { id: 'stk_kiss', label: '晚安吻', emoji: '💋', text: '今晚等我回来' },
-  { id: 'stk_jealous', label: '醋坛翻了', emoji: '🍋', text: '哼，又去哄哪个小妖精了？' },
-  { id: 'stk_card', label: '黑卡给你', emoji: '💳', text: '拿去刷，别委屈自己' },
-  { id: 'stk_hug', label: '求抱抱', emoji: '🫂', text: '想你了，抱一下好不好' },
-  { id: 'stk_kneel', label: '乖巧听话', emoji: '👑', text: '一切全听女帝大人吩咐' },
-  { id: 'stk_rose', label: '玫瑰示爱', emoji: '🌹', text: '今日份心动只属于你' },
-  { id: 'stk_tea', label: '吃瓜看戏', emoji: '🍵', text: '临川热搜又炸了？' },
-  { id: 'stk_wine', label: '深夜微醺', emoji: '🥂', text: '老地方，开一瓶香槟等你' },
-];
-
-class NansePhoneApp {
-  constructor(ui) {
-    this.ui = ui;
-    this.isOpen = false;
-    this.app = 'home'; // home | wechat | chat | weibo | xhs | xhs_detail | videocall | wallet | api
-    this.activeChatId = null;
-    this.activeXhsId = null;
-    this.showStickers = false;
-    this.showPayBox = null; // null | 'redpacket' | 'transfer'
-    this.callTimer = 0;
-    this.callInterval = null;
-    this.isGenerating = false;
-    this.apiConfig = this.loadApiConfig();
-    this.state = this.initPhoneState();
-  }
-
-  loadApiConfig() {
-    try {
-      const raw = localStorage.getItem('nanse_phone_api_cfg');
-      if (raw) return JSON.parse(raw);
-    } catch (_) {}
-    return { mode: 'auto', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini' };
-  }
-
-  saveApiConfig(cfg) {
-    this.apiConfig = { ...this.apiConfig, ...cfg };
-    try { localStorage.setItem('nanse_phone_api_cfg', JSON.stringify(this.apiConfig)); } catch (_) {}
-  }
-
-  initPhoneState() {
-    return {
-      unread: 3,
-      chats: {},
-      weiboPosts: [
-        {
-          id: 'wb_1', author: '临川娱乐八卦菌', badge: '娱乐大V', time: '12分钟前', tag: '#临川神秘女帝#',
-          text: '刚路过滨江商圈，听说有位神秘女老板直接包下了整层高定沙龙，门口停了三辆黑曜石超跑，旗下头牌男模全员正装列队迎接！',
-          likes: 1284, comments: ['这是哪家神仙会所？求指路！', '听说老板娘颜值比明星还绝！'], liked: false,
-        },
-        {
-          id: 'wb_2', author: '星探老K', badge: '时尚博主', time: '48分钟前', tag: '#男色经济风向标#',
-          text: '最近临川的高端消费风向彻底变了，从纯拼酒转向【艺术策展+高定管家+情绪陪伴】，谁先拿到顶级资源谁就是赢家。',
-          likes: 562, comments: ['确实，姐妹们现在只认审美和氛围感'], liked: false,
-        },
-      ],
-      xhsNotes: [
-        {
-          id: 'xhs_1', title: '临川隐藏神店！黑金私密沙龙初体验✨', author: '芝士奶盖富婆', likes: 892, liked: false, saved: false,
-          coverKey: 'fmt_09_t3',
-          body: '姐妹们听劝！这家店从进门香氛到男模谈吐都吊打传统会所，点了一位清冷禁欲系的头牌陪聊两小时，情绪价值直接拉满～',
-          comments: ['求店名！周末带闺蜜冲', '颜值真的绝，服务细节满分'],
-        },
-        {
-          id: 'xhs_2', title: '男模私下反差感测评：温柔学弟 vs 腹黑总裁', author: '临川选美委员会', likes: 1540, liked: false, saved: false,
-          coverKey: 'fmt_01_t2',
-          body: '实测下来，平时越冷淡的越容易吃醋！昨天不过多夸了一句隔壁店的新人，某人直接发微信转账过来让我别去别人家哈哈哈哈。',
-          comments: ['哈哈哈哈太会了吧！', '羡慕哭了，这是什么神仙待遇'],
-        },
-      ],
-      walletLog: [
-        { id: 'wl_1', title: '微信红包 · 每日彩头', amount: 888, time: '今日 09:30' },
-      ],
-    };
-  }
-
-  getContacts() {
-    const emps = this.ui.stat?.员工 || [];
-    const list = emps.slice(0, 12).map(e => ({
-      id: e.身份与立绘.id,
-      name: e.身份与立绘.姓名,
-      role: `${e.身份与立绘.职级}级 · ${e.包养与六维情感?.包养视角 || '旗下男模'}`,
-      avatar: this.ui.getAsset(e.身份与立绘.立绘ID, `emp:${e.身份与立绘.id}`),
-      emp: e,
-    }));
-    list.unshift({
-      id: 'group_harem',
-      name: '临川女帝私密后宫群',
-      role: `群聊 (${Math.max(3, emps.length)}人)`,
-      avatar: this.ui.getAsset(this.ui.stat?.玩家角色?.基本信息?.立绘ID, 'player:avatar'),
-      isGroup: true,
-    });
-    return list;
-  }
-
-  ensureChatHistory(contactId) {
-    if (!this.state.chats[contactId]) {
-      const c = this.getContacts().find(x => x.id === contactId);
-      const name = c ? c.name : '对方';
-      this.state.chats[contactId] = c?.isGroup
-        ? [
-            { id: 'm1', from: 'other', senderName: '群助理', type: 'text', text: '各位请注意，女帝大人已上线。', time: '09:00' },
-            { id: 'm2', from: 'other', senderName: '头牌男模', type: 'redpacket', amount: 520, note: '给姐姐请安的早安红包~', claimed: false, time: '09:05' },
-          ]
-        : [
-            { id: 'm1', from: 'other', senderName: name, type: 'text', text: `姐姐，今天忙完了吗？我刚结束工作，一直在等你消息。`, time: '10:12' },
-            { id: 'm2', from: 'other', senderName: name, type: 'voice', sec: 8, text: '其实……我刚刚有点想你了，晚上有空来见我吗？', time: '10:13' },
-          ];
-    }
-    return this.state.chats[contactId];
-  }
-
-  open(appName = 'home') {
-    this.isOpen = true;
-    this.app = appName;
-    this.state.unread = 0;
-    this.ui.render();
-  }
-
-  close() {
-    this.stopCallTimer();
-    this.isOpen = false;
-    this.ui.render();
-  }
-
-  startCallTimer() {
-    this.stopCallTimer();
-    this.callTimer = 0;
-    this.callInterval = setInterval(() => {
-      this.callTimer += 1;
-      const el = this.ui.root?.querySelector('#ns-call-timer');
-      if (el) {
-        const m = String(Math.floor(this.callTimer / 60)).padStart(2, '0');
-        const s = String(this.callTimer % 60).padStart(2, '0');
-        el.textContent = `${m}:${s}`;
-      }
-    }, 1000);
-  }
-
-  stopCallTimer() {
-    if (this.callInterval) {
-      clearInterval(this.callInterval);
-      this.callInterval = null;
-    }
-  }
-
-  speakText(text) {
-    try {
-      if (typeof window !== 'undefined' && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-CN';
-        u.rate = 0.96;
-        window.speechSynthesis.speak(u);
-      }
-    } catch (_) {}
-  }
-
-  async callExternalApi(systemPrompt, userPrompt) {
-    const cfg = this.apiConfig;
-    // 1) SillyTavern host generateQuiet / TavernHelper
-    if (cfg.mode === 'auto' || cfg.mode === 'st') {
-      try {
-        const hw = typeof window !== 'undefined' ? (window.parent || window) : null;
-        if (hw && typeof hw.TavernHelper?.generate === 'function') {
-          const res = await hw.TavernHelper.generate({ user_input: `${systemPrompt}\n${userPrompt}`, should_stream: false });
-          if (res && typeof res === 'string') return res.trim();
-        }
-        if (hw && typeof hw.generateQuietPrompt === 'function') {
-          const res = await hw.generateQuietPrompt(`${systemPrompt}\n${userPrompt}`, false, false);
-          if (res && typeof res === 'string') return res.trim();
-        }
-      } catch (_) {}
-    }
-
-    // 2) Custom OpenAI-compatible external API
-    if ((cfg.mode === 'custom' || cfg.mode === 'auto') && cfg.apiKey && cfg.baseUrl) {
-      try {
-        const url = cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions';
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${cfg.apiKey}`,
-          },
-          body: JSON.stringify({
-            model: cfg.model || 'gpt-4o-mini',
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt },
-            ],
-            temperature: 0.85,
-            max_tokens: 220,
-          }),
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          const txt = data?.choices?.[0]?.message?.content;
-          if (txt) return txt.trim();
-        }
-      } catch (_) {}
-    }
-    return null;
-  }
-
-  async sendChatMessage(text, type = 'text', extra = {}) {
-    const cid = this.activeChatId;
-    if (!cid) return;
-    const hist = this.ensureChatHistory(cid);
-    const now = new Date();
-    const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-    hist.push({ id: 'm_' + Date.now(), from: 'me', type, text, time: tStr, ...extra });
-    this.showStickers = false;
-    this.showPayBox = null;
-    this.isGenerating = true;
-    this.ui.render();
-
-    const contact = this.getContacts().find(c => c.id === cid);
-    const emp = contact?.emp;
-    const sys = `你是《女帝·男色经济模拟器》中的角色「${contact?.name || '男模'}」（${contact?.role || '私宠'}）。请用微信聊天的口吻简短回复女帝玩家（1-2句话，自然撩人或带点小情绪，不要长篇大论）。`;
-    const usr = type === 'redpacket' ? `玩家给你发了一个 ¥${extra.amount} 的红包，附言：${extra.note}`
-      : type === 'transfer' ? `玩家给你微信转账 ¥${extra.amount}，附言：${extra.note}`
-      : type === 'sticker' ? `玩家给你发了一个表情包：${extra.label}（${text}）`
-      : `玩家发来消息：${text}`;
-
-    let reply = await this.callExternalApi(sys, usr);
-    if (!reply) {
-      if (type === 'redpacket' || type === 'transfer') {
-        reply = `谢谢姐姐的${type === 'redpacket' ? '红包' : '转账'}！我就知道姐姐最疼我，今晚我好好表现～`;
-      } else if (type === 'sticker') {
-        reply = `收到你的「${extra.label}」啦，嘴角都压不住了。`;
-      } else if (emp && (emp.包养与六维情感?.醋意 || 0) >= 60) {
-        reply = `姐姐现在才回我？刚才是不是又去别的店看新来的男模了……我不管，今晚你得补偿我。`;
-      } else {
-        const pool = [
-          '刚洗完澡看到姐姐消息，心跳一下子就快了。',
-          '随时听候女帝大人差遣，现在需要我去陪你吗？',
-          '今天店里营业额创新高，全靠姐姐提拔～',
-        ];
-        reply = pool[Math.floor(Math.random() * pool.length)];
-      }
-    }
-
-    hist.push({
-      id: 'm_' + (Date.now() + 1),
-      from: 'other',
-      senderName: contact?.isGroup ? '头牌男模' : contact?.name,
-      type: Math.random() < 0.25 ? 'voice' : 'text',
-      sec: 6,
-      text: reply,
-      time: tStr,
-    });
-    this.isGenerating = false;
-    this.ui.render();
-  }
-
-  render() {
-    if (!this.isOpen) return '';
-    const t = this.ui.stat?.世界状态?.时间 || {};
-    const curResId = this.ui.stat?.玩家角色?.资产?.当前住所ID || 'res_d01_t1';
-    const wallUrl = this.ui.getAsset(curResId, curResId);
-    const contacts = this.getContacts();
-
-    return `
-      <div class="ns-phone-backdrop" data-act="phone-noop">
-        <div class="ns-phone-device">
-          <div class="ns-phone-notch">
-            <span>${t.昼夜 === '夜景' ? '21:18' : '14:30'}</span>
-            <div class="ns-phone-island">女帝专线 · 5G</div>
-            <span>🔋 96%</span>
-          </div>
-          <div class="ns-phone-screen">
-            ${this.renderScreen(wallUrl, contacts)}
-          </div>
-          <div class="ns-phone-dock">
-            <button data-act="phone-nav" data-app="home">⌂ 桌面</button>
-            <button data-act="phone-nav" data-app="wechat">💬 微信</button>
-            <button data-act="phone-nav" data-app="weibo">🔥 微博</button>
-            <button data-act="phone-nav" data-app="xhs">📕 小红书</button>
-            <button data-act="close-phone">✕ 收起</button>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  renderScreen(wallUrl, contacts) {
-    const p = this.ui.stat?.玩家角色 || {};
-    const cash = p.资产?.现金 ?? 0;
-
-    if (this.app === 'home') {
-      const apps = [
-        { id: 'wechat', name: '微信', icon: '💬', bg: '#10b981', badge: this.state.unread },
-        { id: 'weibo', name: '微博', icon: '🔥', bg: '#ef4444', badge: 0 },
-        { id: 'xhs', name: '小红书', icon: '📕', bg: '#f43f5e', badge: 0 },
-        { id: 'videocall', name: '视频通话', icon: '📹', bg: '#3b82f6', badge: 0 },
-        { id: 'wallet', name: '黑金钱包', icon: '💳', bg: '#d97706', badge: 0 },
-        { id: 'api', name: '外联API', icon: '⚡', bg: '#6366f1', badge: 0 },
-      ];
-      return `
-        <div class="ns-phone-home-wall" style="background-image:linear-gradient(180deg, rgba(10,11,16,0.45), rgba(10,11,16,0.85)), url('${wallUrl}');">
-          <div>
-            <div class="ns-phone-clock-box">
-              <div class="ns-phone-clock-time">${this.ui.stat?.世界状态?.时间?.昼夜 === '夜景' ? '21:18' : '14:30'}</div>
-              <div style="font-size:11.5px;color:#e8dfd0;margin-top:2px;">${this.ui.stat?.世界状态?.时间?.日期 || '2026-08-18'} · ${p.声望?.身份等级 || 'Lv.1'}</div>
-            </div>
-            <div class="ns-phone-app-grid">
-              ${apps.map(a => `
-                <button class="ns-phone-app-icon" data-act="phone-nav" data-app="${a.id}">
-                  ${a.badge > 0 ? `<span class="ns-phone-badge">${a.badge}</span>` : ''}
-                  <div class="ns-phone-app-tile" style="background:${a.bg};">${a.icon}</div>
-                  <span style="font-size:11px;">${a.name}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-          <div style="background:rgba(16,18,26,0.78);border:1px solid rgba(201,168,76,0.3);border-radius:14px;padding:10px 12px;font-size:11.5px;">
-            <div style="color:#f6dc8d;font-weight:700;margin-bottom:3px;">📱 外联引擎状态：${this.apiConfig.apiKey ? '自定义API已就绪' : '酒馆主端/智能兜底'}</div>
-            <div style="color:#b7ad9a;">可实时刷微博热搜、小红书种草笔记、发红包/转账/语音/视频通话。</div>
-          </div>
-        </div>
-      `;
-    }
-
-    if (this.app === 'wechat') {
-      return `
-        <div class="ns-phone-header">
-          <span class="ns-phone-header-title">微信 (${contacts.length})</span>
-          <button class="ns-btn sm" data-act="phone-nav" data-app="home">返回</button>
-        </div>
-        <div class="ns-phone-body">
-          ${contacts.map(c => `
-            <div data-act="phone-open-chat" data-id="${c.id}" style="display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;">
-              <img src="${c.avatar}" class="ns-chat-avatar" style="width:42px;height:42px;">
-              <div style="flex:1;min-width:0;">
-                <div style="font-weight:700;font-size:13px;color:#f6dc8d;">${c.name}</div>
-                <div style="font-size:11px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.role}</div>
-              </div>
-              <span style="font-size:11px;color:#c9a84c;">聊天 ›</span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    if (this.app === 'chat') {
-      const cid = this.activeChatId || contacts[0]?.id;
-      const contact = contacts.find(c => c.id === cid) || contacts[0];
-      const msgs = this.ensureChatHistory(contact.id);
-      return `
-        <div class="ns-phone-header">
-          <button class="ns-btn sm" data-act="phone-nav" data-app="wechat">‹</button>
-          <span class="ns-phone-header-title">${contact.name}</span>
-          <button class="ns-btn sm primary" data-act="phone-start-video" data-id="${contact.id}">📹 视频</button>
-        </div>
-        <div class="ns-phone-body" id="ns-phone-chat-scroll">
-          ${msgs.map(m => {
-            const isMe = m.from === 'me';
-            const av = isMe ? this.ui.getAsset(p.基本信息?.立绘ID, 'player:avatar') : contact.avatar;
-            let content = '';
-            if (m.type === 'voice') {
-              content = `<button class="ns-voice-pill" data-act="phone-play-voice" data-text="${encodeURIComponent(m.text)}">🔊 ${m.sec || 6}″ · 点击播放语音</button><div style="font-size:11px;color:#9ca3af;margin-top:4px;">[转文字] ${m.text}</div>`;
-            } else if (m.type === 'redpacket') {
-              content = `
-                <div class="ns-redpacket-card" data-act="phone-claim-money" data-mid="${m.id}" data-kind="redpacket">
-                  <div class="ns-redpacket-top">
-                    <span style="font-size:22px;">🧧</span>
-                    <div>
-                      <div style="font-weight:700;font-size:12.5px;">${m.note || '恭喜发财，大吉大利'}</div>
-                      <div style="font-size:10.5px;opacity:0.9;">${m.claimed ? `已领取 ¥${m.amount}` : (isMe ? `已发出 ¥${m.amount}` : '点击领取红包')}</div>
-                    </div>
-                  </div>
-                  <div class="ns-redpacket-foot">微信红包</div>
-                </div>
-              `;
-            } else if (m.type === 'transfer') {
-              content = `
-                <div class="ns-transfer-card" data-act="phone-claim-money" data-mid="${m.id}" data-kind="transfer">
-                  <div class="ns-transfer-top">
-                    <div style="font-weight:700;font-size:14px;">¥${Number(m.amount || 0).toLocaleString()}</div>
-                    <div style="font-size:11px;opacity:0.9;">${m.note || '专属心意转账'} · ${m.claimed ? '已收款' : (isMe ? '待对方收款' : '点击确认收款')}</div>
-                  </div>
-                  <div class="ns-transfer-foot">微信转账</div>
-                </div>
-              `;
-            } else if (m.type === 'sticker') {
-              content = `<div style="background:#1c1f2c;border:1px solid rgba(201,168,76,0.35);border-radius:12px;padding:8px 12px;text-align:center;"><div style="font-size:28px;">${m.emoji || '👑'}</div><div style="font-size:11px;color:#f6dc8d;margin-top:2px;">${m.text}</div></div>`;
-            } else {
-              content = `<div class="ns-chat-bubble">${m.text}</div>`;
-            }
-            return `
-              <div class="ns-chat-msg ${isMe ? 'me' : ''}">
-                <img src="${av}" class="ns-chat-avatar">
-                <div>${content}</div>
-              </div>
-            `;
-          }).join('')}
-          ${this.isGenerating ? `<div style="font-size:11px;color:#c9a84c;padding:4px;">对方正在输入中…</div>` : ''}
-        </div>
-        ${this.showStickers ? `
-          <div style="background:#181a24;border-top:1px solid rgba(201,168,76,0.2);padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
-            ${PHONE_STICKERS.map(s => `<button class="ns-btn sm" data-act="phone-send-sticker" data-id="${s.id}" style="flex-direction:column;padding:6px 4px;"><span>${s.emoji}</span><span style="font-size:10px;">${s.label}</span></button>`).join('')}
-          </div>
-        ` : ''}
-        ${this.showPayBox ? `
-          <div style="background:#181a24;border-top:1px solid rgba(201,168,76,0.3);padding:8px 10px;display:flex;gap:6px;align-items:center;">
-            <input id="ns-pay-amt" type="number" value="${this.showPayBox === 'redpacket' ? 520 : 5200}" style="width:90px;background:#0d0e13;border:1px solid #c9a84c;color:#fff;padding:5px;border-radius:6px;font-size:12px;">
-            <input id="ns-pay-note" type="text" placeholder="附言..." value="${this.showPayBox === 'redpacket' ? '拿去买糖吃' : '专属零花钱'}" style="flex:1;background:#0d0e13;border:1px solid #444;color:#fff;padding:5px;border-radius:6px;font-size:12px;">
-            <button class="ns-btn sm primary" data-act="phone-confirm-pay">${this.showPayBox === 'redpacket' ? '发红包' : '转账'}</button>
-          </div>
-        ` : ''}
-        <div class="ns-chat-composer">
-          <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
-            <button class="ns-btn sm" data-act="phone-send-voice">🎤 语音</button>
-            <button class="ns-btn sm" data-act="phone-toggle-stickers">😊 表情包</button>
-            <button class="ns-btn sm" data-act="phone-toggle-pay" data-kind="redpacket">🧧 红包</button>
-            <button class="ns-btn sm" data-act="phone-toggle-pay" data-kind="transfer">💸 转账</button>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <input id="ns-phone-chat-input" type="text" placeholder="发消息给 ${contact.name}…" style="flex:1;background:#0d0e13;border:1px solid rgba(201,168,76,0.3);color:#fff;padding:6px 10px;border-radius:8px;font-size:12.5px;">
-            <button class="ns-btn sm primary" data-act="phone-send-text">发送</button>
-          </div>
-        </div>
-      `;
-    }
-
-    if (this.app === 'videocall') {
-      const contact = contacts.find(c => c.id === (this.activeChatId || contacts[1]?.id || contacts[0]?.id)) || contacts[0];
-      return `
-        <div class="ns-video-call-stage">
-          <div>
-            <div style="font-size:12px;color:#10b981;">● 高清视频加密通话中</div>
-            <div style="font-size:18px;font-weight:700;color:#f6dc8d;margin-top:4px;">${contact.name}</div>
-            <div id="ns-call-timer" style="font-size:12px;color:#9ca3af;margin-top:2px;">00:00</div>
-          </div>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
-            <img src="${contact.avatar}" style="width:180px;height:180px;border-radius:20px;object-fit:cover;border:2px solid #c9a84c;box-shadow:0 0 28px rgba(201,168,76,0.35);">
-            <div style="background:rgba(20,22,31,0.85);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:8px 12px;font-size:12px;color:#f3efe6;max-width:90%;">
-              “姐姐今天穿得真好看，镜头拉近一点让我多看看你嘛……”
-            </div>
-          </div>
-          <div style="display:flex;justify-content:center;gap:16px;">
-            <button class="ns-btn" data-act="phone-play-voice" data-text="${encodeURIComponent('姐姐，我好想你呀，什么时候回来陪我？')}">🔊 听声音</button>
-            <button class="ns-btn danger" data-act="phone-end-video" style="border-radius:20px;padding:8px 20px;">📵 挂断</button>
-          </div>
-        </div>
-      `;
-    }
-
-    if (this.app === 'weibo') {
-      return `
-        <div class="ns-phone-header">
-          <span class="ns-phone-header-title">🔥 微博 · 临川吃瓜热搜</span>
-          <button class="ns-btn sm primary" data-act="phone-ai-weibo">${this.isGenerating ? '刷新中…' : '✨ AI刷热搜'}</button>
-        </div>
-        <div class="ns-phone-body">
-          <div style="display:flex;gap:6px;margin-bottom:10px;">
-            <input id="ns-wb-input" type="text" placeholder="以女帝账号发一条微博…" style="flex:1;background:#181a24;border:1px solid rgba(201,168,76,0.3);color:#fff;padding:6px 8px;border-radius:8px;font-size:12px;">
-            <button class="ns-btn sm primary" data-act="phone-post-wb">发布</button>
-          </div>
-          ${this.state.weiboPosts.map(w => `
-            <div class="ns-wb-post">
-              <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;">
-                <strong style="color:#f6dc8d;">${w.author} <span class="ns-tag gold">${w.badge}</span></strong>
-                <span style="color:#9ca3af;">${w.time}</span>
-              </div>
-              <div style="font-size:12px;color:#e8dfd0;line-height:1.5;margin-bottom:6px;"><span style="color:#60a5fa;">${w.tag}</span> ${w.text}</div>
-              <div style="display:flex;gap:12px;font-size:11px;color:#9ca3af;">
-                <button class="ns-btn sm" data-act="phone-like-wb" data-id="${w.id}">${w.liked ? '❤️' : '🤍'} ${w.likes}</button>
-                <span>💬 ${w.comments.length} 条热评</span>
-              </div>
-              ${w.comments.length ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);font-size:11px;color:#b7ad9a;">${w.comments.map(cm => `<div>• ${cm}</div>`).join('')}</div>` : ''}
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    if (this.app === 'xhs') {
-      return `
-        <div class="ns-phone-header">
-          <span class="ns-phone-header-title">📕 小红书 · 男色探店</span>
-          <button class="ns-btn sm primary" data-act="phone-ai-xhs">${this.isGenerating ? '生成中…' : '✨ AI刷笔记'}</button>
-        </div>
-        <div class="ns-phone-body">
-          <div class="ns-xhs-grid">
-            ${this.state.xhsNotes.map(n => `
-              <div class="ns-xhs-card" data-act="phone-open-xhs" data-id="${n.id}">
-                <img src="${this.ui.getAsset(n.coverKey, n.coverKey)}" style="width:100%;height:96px;object-fit:cover;">
-                <div style="padding:8px;">
-                  <div style="font-size:11.5px;font-weight:700;color:#f3efe6;line-height:1.35;margin-bottom:4px;">${n.title}</div>
-                  <div style="display:flex;justify-content:space-between;font-size:10px;color:#9ca3af;">
-                    <span>${n.author}</span>
-                    <span>${n.liked ? '❤️' : '🤍'} ${n.likes}</span>
-                  </div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    if (this.app === 'xhs_detail') {
-      const note = this.state.xhsNotes.find(n => n.id === this.activeXhsId) || this.state.xhsNotes[0];
-      return `
-        <div class="ns-phone-header">
-          <button class="ns-btn sm" data-act="phone-nav" data-app="xhs">‹ 返回</button>
-          <span class="ns-phone-header-title">${note.author}</span>
-          <button class="ns-btn sm" data-act="phone-like-xhs" data-id="${note.id}">${note.liked ? '❤️ 已赞' : '🤍 点赞'}</button>
-        </div>
-        <div class="ns-phone-body">
-          <img src="${this.ui.getAsset(note.coverKey, note.coverKey)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
-          <div style="font-weight:700;font-size:14px;color:#f6dc8d;margin-bottom:6px;">${note.title}</div>
-          <div style="font-size:12.5px;color:#e8dfd0;line-height:1.55;margin-bottom:10px;">${note.body}</div>
-          <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;font-size:11.5px;color:#b7ad9a;">
-            <strong style="color:#f6dc8d;">评论区 (${note.comments.length})</strong>
-            ${note.comments.map(c => `<div style="margin-top:4px;">• ${c}</div>`).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    if (this.app === 'wallet') {
-      return `
-        <div class="ns-phone-header">
-          <span class="ns-phone-header-title">💳 黑金钱包</span>
-          <button class="ns-btn sm" data-act="phone-nav" data-app="home">返回</button>
-        </div>
-        <div class="ns-phone-body">
-          <div style="background:linear-gradient(135deg,#262116,#12100b);border:1px solid #c9a84c;border-radius:14px;padding:16px;margin-bottom:12px;">
-            <div style="font-size:11.5px;color:#b7ad9a;">女帝私房可用余额（实时同步主账本）</div>
-            <div style="font-size:24px;font-weight:700;color:#f6dc8d;margin-top:4px;">¥${Number(cash).toLocaleString()}</div>
-          </div>
-          <div style="font-size:12px;font-weight:700;color:#f6dc8d;margin-bottom:6px;">近期红包/转账记录</div>
-          ${this.state.walletLog.map(w => `
-            <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:12px;">
-              <span>${w.title} <small style="color:#9ca3af;">(${w.time})</small></span>
-              <strong style="color:${w.amount >= 0 ? '#10b981' : '#f43f5e'};">${w.amount >= 0 ? '+' : ''}¥${w.amount.toLocaleString()}</strong>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    if (this.app === 'api') {
-      return `
-        <div class="ns-phone-header">
-          <span class="ns-phone-header-title">⚡ 外联 API 引擎设置</span>
-          <button class="ns-btn sm" data-act="phone-nav" data-app="home">返回</button>
-        </div>
-        <div class="ns-phone-body">
-          <div style="font-size:11.5px;color:#b7ad9a;margin-bottom:10px;">
-            默认自动优先调用 SillyTavern 酒馆主端/副端 API；也可填写 OpenAI 兼容外联接口驱动小手机全部聊天、微博与小红书实时生成。
-          </div>
-          <label style="font-size:11.5px;color:#f6dc8d;">接口模式</label>
-          <select id="ns-api-mode" style="width:100%;background:#181a24;border:1px solid #444;color:#fff;padding:6px;border-radius:6px;margin:4px 0 10px;">
-            <option value="auto" ${this.apiConfig.mode === 'auto' ? 'selected' : ''}>自动优先酒馆端 + 外联兜底</option>
-            <option value="custom" ${this.apiConfig.mode === 'custom' ? 'selected' : ''}>强制使用自定义外联 API</option>
-            <option value="st" ${this.apiConfig.mode === 'st' ? 'selected' : ''}>仅使用酒馆内部 API</option>
-          </select>
-          <label style="font-size:11.5px;color:#f6dc8d;">API Base URL</label>
-          <input id="ns-api-url" type="text" value="${this.apiConfig.baseUrl || ''}" style="width:100%;background:#181a24;border:1px solid #444;color:#fff;padding:6px;border-radius:6px;margin:4px 0 10px;font-size:12px;">
-          <label style="font-size:11.5px;color:#f6dc8d;">API Key（仅存本地会话）</label>
-          <input id="ns-api-key" type="password" value="${this.apiConfig.apiKey || ''}" placeholder="sk-..." style="width:100%;background:#181a24;border:1px solid #444;color:#fff;padding:6px;border-radius:6px;margin:4px 0 10px;font-size:12px;">
-          <label style="font-size:11.5px;color:#f6dc8d;">模型名 (Model)</label>
-          <input id="ns-api-model" type="text" value="${this.apiConfig.model || 'gpt-4o-mini'}" style="width:100%;background:#181a24;border:1px solid #444;color:#fff;padding:6px;border-radius:6px;margin:4px 0 12px;font-size:12px;">
-          <button class="ns-btn primary" style="width:100%;" data-act="phone-save-api">保存外联 API 配置</button>
-        </div>
-      `;
-    }
-    return '';
-  }
-
-  async handleAction(act, btn) {
-    if (act === 'open-phone') { this.open('home'); return true; }
-    if (act === 'close-phone') { this.close(); return true; }
-    if (act === 'phone-noop') { return true; }
-    if (act === 'phone-nav') {
-      this.stopCallTimer();
-      this.app = btn.dataset.app || 'home';
-      this.showStickers = false;
-      this.showPayBox = null;
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-open-chat') {
-      this.activeChatId = btn.dataset.id;
-      this.app = 'chat';
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-start-video') {
-      this.activeChatId = btn.dataset.id || this.activeChatId;
-      this.app = 'videocall';
-      this.ui.render();
-      this.startCallTimer();
-      return true;
-    }
-    if (act === 'phone-end-video') {
-      this.stopCallTimer();
-      this.app = 'chat';
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-play-voice') {
-      const txt = decodeURIComponent(btn.dataset.text || '');
-      this.speakText(txt);
-      this.ui.showToast('正在播放语音条…');
-      return true;
-    }
-    if (act === 'phone-toggle-stickers') {
-      this.showStickers = !this.showStickers;
-      this.showPayBox = null;
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-toggle-pay') {
-      const k = btn.dataset.kind;
-      this.showPayBox = this.showPayBox === k ? null : k;
-      this.showStickers = false;
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-send-text') {
-      const inp = this.ui.root.querySelector('#ns-phone-chat-input');
-      const v = inp ? inp.value.trim() : '';
-      if (!v) return true;
-      await this.sendChatMessage(v, 'text');
-      return true;
-    }
-    if (act === 'phone-send-voice') {
-      const inp = this.ui.root.querySelector('#ns-phone-chat-input');
-      const v = (inp && inp.value.trim()) || '忙完记得早点回来，我想听你声音。';
-      await this.sendChatMessage(v, 'voice', { sec: Math.max(3, Math.min(20, Math.round(v.length / 2))) });
-      return true;
-    }
-    if (act === 'phone-send-sticker') {
-      const s = PHONE_STICKERS.find(x => x.id === btn.dataset.id) || PHONE_STICKERS[0];
-      await this.sendChatMessage(s.text, 'sticker', { emoji: s.emoji, label: s.label });
-      return true;
-    }
-    if (act === 'phone-confirm-pay') {
-      const amt = Math.max(1, Number(this.ui.root.querySelector('#ns-pay-amt')?.value || 520));
-      const note = this.ui.root.querySelector('#ns-pay-note')?.value?.trim() || '心意';
-      const kind = this.showPayBox || 'redpacket';
-      if ((this.ui.stat.玩家角色.资产.现金 || 0) < amt) {
-        this.ui.showToast('现金余额不足');
-        return true;
-      }
-      this.ui.stat.玩家角色.资产.现金 -= amt;
-      this.state.walletLog.unshift({ id: 'wl_' + Date.now(), title: `${kind === 'redpacket' ? '发出红包' : '微信转账'} · ${note}`, amount: -amt, time: '刚刚' });
-      await this.sendChatMessage(note, kind, { amount: amt, note, claimed: false });
-      return true;
-    }
-    if (act === 'phone-claim-money') {
-      const hist = this.ensureChatHistory(this.activeChatId);
-      const msg = hist.find(m => m.id === btn.dataset.mid);
-      if (msg && msg.from === 'other' && !msg.claimed) {
-        msg.claimed = true;
-        this.ui.stat.玩家角色.资产.现金 = (this.ui.stat.玩家角色.资产.现金 || 0) + (msg.amount || 0);
-        this.state.walletLog.unshift({ id: 'wl_' + Date.now(), title: `领取${btn.dataset.kind === 'redpacket' ? '红包' : '转账'} · ${msg.senderName}`, amount: msg.amount || 0, time: '刚刚' });
-        this.ui.showToast(`已领入 ¥${msg.amount}`);
-        this.ui.render();
-      }
-      return true;
-    }
-    if (act === 'phone-post-wb') {
-      const txt = this.ui.root.querySelector('#ns-wb-input')?.value?.trim();
-      if (!txt) return true;
-      this.state.weiboPosts.unshift({
-        id: 'wb_' + Date.now(), author: this.ui.stat.玩家角色.基本信息.姓名, badge: '商业女帝', time: '刚刚', tag: '#女帝日常#',
-        text: txt, likes: 188, comments: ['前排围观女帝大人！', '排面拉满！'], liked: false,
-      });
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-like-wb') {
-      const w = this.state.weiboPosts.find(x => x.id === btn.dataset.id);
-      if (w) { w.liked = !w.liked; w.likes += w.liked ? 1 : -1; this.ui.render(); }
-      return true;
-    }
-    if (act === 'phone-ai-weibo') {
-      this.isGenerating = true; this.ui.render();
-      const aiText = await this.callExternalApi('生成1条简短的临川男色经济圈微博八卦热搜正文（40字以内）。', '生成一条新的微博吃瓜动态');
-      this.state.weiboPosts.unshift({
-        id: 'wb_' + Date.now(), author: '临川商业周刊', badge: '财经快讯', time: '刚刚', tag: '#临川热搜#',
-        text: aiText || `据传【${this.ui.stat.玩家角色.基本信息.姓名}】旗下高端门店今日再度爆满，同行纷纷连夜调整定价策略！`,
-        likes: 342, comments: ['吃瓜吃瓜！', '确实火得离谱'], liked: false,
-      });
-      this.isGenerating = false; this.ui.render();
-      return true;
-    }
-    if (act === 'phone-open-xhs') {
-      this.activeXhsId = btn.dataset.id;
-      this.app = 'xhs_detail';
-      this.ui.render();
-      return true;
-    }
-    if (act === 'phone-like-xhs') {
-      const n = this.state.xhsNotes.find(x => x.id === btn.dataset.id);
-      if (n) { n.liked = !n.liked; n.likes += n.liked ? 1 : -1; this.ui.render(); }
-      return true;
-    }
-    if (act === 'phone-ai-xhs') {
-      this.isGenerating = true; this.ui.render();
-      const aiTitle = await this.callExternalApi('生成1条小红书男色探店笔记标题（18字以内，带emoji）。', '写一个新探店标题');
-      this.state.xhsNotes.unshift({
-        id: 'xhs_' + Date.now(), title: aiTitle || '姐妹们！新发现的临川宝藏高定男模店💎', author: '探店达人CoCo',
-        likes: 416, liked: false, saved: false, coverKey: 'fmt_12_t3',
-        body: '环境和服务完全超出预期，每位小哥哥都很会照顾情绪，拍照出片率100%！', comments: ['收藏了，周末去打卡！'],
-      });
-      this.isGenerating = false; this.ui.render();
-      return true;
-    }
-    if (act === 'phone-save-api') {
-      this.saveApiConfig({
-        mode: this.ui.root.querySelector('#ns-api-mode')?.value || 'auto',
-        baseUrl: this.ui.root.querySelector('#ns-api-url')?.value?.trim() || '',
-        apiKey: this.ui.root.querySelector('#ns-api-key')?.value?.trim() || '',
-        model: this.ui.root.querySelector('#ns-api-model')?.value?.trim() || 'gpt-4o-mini',
-      });
-      this.ui.showToast('外联 API 配置已保存');
-      this.app = 'home';
-      this.ui.render();
-      return true;
-    }
-    return false;
-  }
-}
-
-
-
-/* === src/ui/nanse-ui.v7.js === */
+// === src/ui/nanse-ui.v7.js ===
 /* 《女帝·男色经济模拟器》V7.0.0 — 严格对齐设计稿 01–07 全量 29 模块 (M01–M29) UI 引擎 */
-
 
 
 
@@ -10402,6 +9657,14 @@ class NanseStatusBarUI {
     this.stat = options.initialStat ? migrateV6ToV7(options.initialStat) : createDefaultStatData({ 难度模式: '均衡标准' });
 
     this.collapsed = Boolean(options.collapsed);
+    this.orbVisible = options.orbVisible !== false;
+    this.panelScale = 1;
+    if (typeof window !== 'undefined') {
+      try {
+        const sc = parseFloat(localStorage.getItem('nanse_win_scale') || '1');
+        if (Number.isFinite(sc) && sc >= 0.65 && sc <= 1.25) this.panelScale = sc;
+      } catch (_) {}
+    }
     this.domainId = 'dashboard';
     this.routeId = 'M01_DASHBOARD';
     this.activeShopHotspot = null;
@@ -10428,8 +9691,7 @@ class NanseStatusBarUI {
     this.todoQueue = [];
     this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-    this.pendingModalQueue = [];
+this.pendingModalQueue = [];
     this.encounterModal = null;
     this.imageEditor = null;
     this.settingsOpen = false;
@@ -10494,8 +9756,7 @@ class NanseStatusBarUI {
     this.m24DrawerEmpId = null;
     this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-    this.toastBanner = null;
+this.toastBanner = null;
     if (nextStat) this.setStat(nextStat);
     else this.render();
   }
@@ -10587,6 +9848,12 @@ class NanseStatusBarUI {
     const resBgUrl = this.getAsset(curResId, curResId);
     const pImg = this.getAsset(p.基本信息.立绘ID, 'player:avatar');
 
+    // 魔法棒关闭悬浮球状态：彻底隐藏悬浮球与面板，无任何残留
+    if (!this.orbVisible) {
+      this.mountEl.innerHTML = `<div class="nanse-root ns-is-hidden" data-nanse-v7="1"></div>`;
+      return;
+    }
+
     // 折叠态：可拖拽黑金悬浮小球（多楼层消息去重，仅最新楼层渲染固定悬浮球）
     if (this.collapsed) {
       const badgeCount = this.pendingModalQueue.length + this.todoQueue.length;
@@ -10601,13 +9868,9 @@ class NanseStatusBarUI {
         } catch (_) {}
       }
       this.mountEl.innerHTML = `
-        <div class="nanse-root" data-nanse-v7="1">
-          <div class="ns-orb-placeholder">
-            <span>${ic('crown', '', 13)} 女帝状态栏已收起 · D${t.累计天数} ${slotLabel(t.当前槽位)} · ${fmtMoney(p.资产.现金)}</span>
-            <button class="ns-btn sm primary" data-act="toggle-collapse">${ic('arrows-out', '', 12)} 展开面板</button>
-          </div>
+        <div class="nanse-root ns-is-collapsed" data-nanse-v7="1">
           ${isPrimaryOrb ? `
-            <div class="ns-floating-orb" id="ns-floating-orb" style="${orbStyle}" title="点击展开女帝状态栏（可拖拽位置）">
+            <div class="ns-floating-orb" id="ns-floating-orb" style="${orbStyle}" title="点击展开女帝状态栏（可上下左右拖拽）">
               <div class="ns-floating-orb-ring">
                 <img class="ns-floating-orb-avatar" src="${esc(pImg)}" alt="女帝">
                 ${badgeCount > 0 ? `<span class="ns-floating-orb-badge">${badgeCount}</span>` : ''}
@@ -10615,7 +9878,6 @@ class NanseStatusBarUI {
               <div class="ns-floating-orb-pill">D${t.累计天数} · ${fmtMoney(p.资产.现金)}</div>
             </div>
           ` : ''}
-          ${this.phone.render()}
         </div>
       `;
       this.bindEvents();
@@ -10625,15 +9887,32 @@ class NanseStatusBarUI {
     const activeDom = MODULE_DOMAINS.find(d => d.id === this.domainId) || MODULE_DOMAINS[0];
     const unread = (this.stat.互动与通知?.未读通知 || []).filter(n => !n.已读).length;
 
+    let winStyle = `--ns-scale:${this.panelScale};`;
+    let winDraggedCls = '';
+    if (typeof window !== 'undefined') {
+      try {
+        const sp = JSON.parse(localStorage.getItem('nanse_win_pos') || 'null');
+        if (sp && Number.isFinite(sp.left) && Number.isFinite(sp.top)) {
+          const vw = window.innerWidth || 1024;
+          const vh = window.innerHeight || 760;
+          const left = Math.max(4, Math.min(vw - 120, Math.round(sp.left)));
+          const top = Math.max(4, Math.min(vh - 80, Math.round(sp.top)));
+          winStyle = `--ns-scale:${this.panelScale};left:${left}px;top:${top}px;`;
+          winDraggedCls = 'ns-dragged';
+        }
+      } catch (_) {}
+    }
+
     this.mountEl.innerHTML = `
       <div class="nanse-root ${this.lowMotion ? 'ns-low-motion' : ''}" data-nanse-v7="1">
-        <div class="ns-stage">
+        <div class="ns-window-shell ${winDraggedCls}" id="ns-window-shell" style="${winStyle}">
+        <div class="ns-stage theme-${esc(p.界面配置?.当前视觉主题 || 'obsidian_gold')} ${(this.routeId === 'M24_RELATION' || this.routeId === 'M25_INTIMACY') ? 'route-m24' : ''} ${(this.routeId === 'M08_FORMATS' || this.routeId === 'M28_LUXURY' || this.routeId === 'M29_SETTINGS') ? 'route-luxury' : ''}">
           <!-- 顶栏 -->
           <header class="ns-topbar">
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.75;">V7.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.0</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -10647,8 +9926,14 @@ class NanseStatusBarUI {
               ${this.navHistory.length > 0 ? `<button class="ns-btn sm" data-act="go-back" title="返回上一页">← 返回</button>` : ""}
               <button class="ns-btn sm primary" data-act="advance-slot">${ic('clock', '', 13)} 推进2h</button>
               <button class="ns-btn sm" data-act="open-notif" title="通知中心">${ic('bell', '', 14)}${unread > 0 ? `(${unread})` : ''}</button>
+              <span class="ns-zoom-group" title="缩放面板大小">
+                <button class="ns-zoom-btn" data-act="zoom-out" title="缩小">−</button>
+                <span class="ns-zoom-val">${Math.round(this.panelScale * 100)}%</span>
+                <button class="ns-zoom-btn" data-act="zoom-in" title="放大">+</button>
+                <button class="ns-zoom-btn" data-act="zoom-reset" title="重置位置与缩放">⌖</button>
+              </span>
               <button class="ns-btn sm" data-act="open-settings" title="设置">${ic('gear-six', '', 14)}</button>
-              <button class="ns-btn sm" data-act="toggle-collapse" title="折叠">${ic('arrows-in', '', 14)}</button>
+              <button class="ns-btn sm" data-act="toggle-collapse" title="收起为悬浮球">${ic('arrows-in', '', 14)}</button>
             </div>
           </header>
 
@@ -10694,16 +9979,15 @@ class NanseStatusBarUI {
           ${this.activeHotspotDrawer ? this.renderHotspotDrawer() : ''}
           ${this.activeShopHotspot ? this.renderShopHotspotDrawer() : ''}
           ${this.m24DrawerEmpId ? this.renderM24Drawer() : ''}
+          ${this.encounterModal ? this.renderEncounterModal() : ''}
+          ${this.imageEditor ? this.renderImageEditorModal() : ''}
+          ${this.settingsOpen ? this.renderSettingsModal() : ''}
+          ${this.openShopWizard ? this.renderOpenShopWizardModal() : ''}
+          ${this.day0Wizard ? this.renderDay0WizardModal() : ''}
+          ${this.assetAssignModal ? this.renderAssetAssignModal() : ''}
+          ${this.crisisModal ? this.renderCrisisModal() : ''}
         </div>
-
-        ${this.encounterModal ? this.renderEncounterModal() : ''}
-        ${this.imageEditor ? this.renderImageEditorModal() : ''}
-        ${this.settingsOpen ? this.renderSettingsModal() : ''}
-        ${this.openShopWizard ? this.renderOpenShopWizardModal() : ''}
-        ${this.day0Wizard ? this.renderDay0WizardModal() : ''}
-        ${this.assetAssignModal ? this.renderAssetAssignModal() : ''}
-        ${this.crisisModal ? this.renderCrisisModal() : ''}
-          ${this.phone.render()}
+        </div>
       </div>
     `;
     this.bindEvents();
@@ -10761,6 +10045,17 @@ class NanseStatusBarUI {
     const dramaEmps = emps.filter(e => (e.包养与六维情感?.醋意 || 0) >= 75 || (e.包养与六维情感?.狗仔风险 || 0) >= 70);
 
     return `
+      <div class="ns-empress-card">
+        <div>
+          <div class="ns-empress-card-title">✦ EMPRESS BLACK GOLD · 女帝私人黑金账户</div>
+          <div style="font-size:11.5px;color:#d6c7a9;margin-top:4px;">${esc(p.基本信息.姓名)} · ${esc(p.声望.身份等级)} · ${esc(p.声望.当前称谓)}（阶段 ${p.声望.企业阶段}/4）</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11px;color:#d4af37;">可用流动现金</div>
+          <div class="ns-empress-card-amt">${fmtMoney(p.资产.现金)}</div>
+        </div>
+      </div>
+
       <div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
           <div style="font-size:12px;color:var(--ns-gold-bright);font-weight:700;">👑 ${esc(p.声望?.身份等级 || 'Lv.1 新晋主理人')} · ${esc(p.声望?.当前称谓 || '')}</div>
@@ -11133,45 +10428,28 @@ class NanseStatusBarUI {
               const check = canAccessLocation(this.stat, l.id, l.districtId);
               const owned = allShops.filter(s => s.基础信息.建筑ID === l.id);
               const topTier = owned.reduce((m, s) => Math.max(m, s.经营与装修?.装修档次 || 1), 0);
+              const col = idx % 4;
+              const row = Math.floor(idx / 4);
+              const lx = 14 + col * 23;
+              const ly = 22 + row * 38;
               return `
-                <button class="ns-map-pin ${topTier ? `shop-pin tier-${topTier}` : ''}" style="left:${14 + (idx % 4) * 23}%;top:${24 + Math.floor(idx / 4) * 40}%;opacity:${check.ok ? '1' : '0.68'};" data-act="enter-l3" data-id="${l.id}">
+                <button class="ns-map-pin ${topTier ? `shop-pin tier-${topTier}` : ''}" style="left:${lx}%;top:${ly}%;opacity:${check.ok ? '1' : '0.68'};" data-act="enter-l3" data-id="${l.id}">
                   ${ic(check.ok ? (topTier ? 'storefront' : 'buildings') : 'lock-key', '', 12)} <span class="ns-pin-label">${esc(l.name)}${owned.length ? ` [已开${owned.length}店·T${topTier}]` : (!check.ok ? ' [闭馆]' : (isNight && l.nightBonus ? ' [+30%]' : ''))}</span>
+                </button>
+                <button class="ns-map-pin shop-open-pin" style="left:${Math.min(88, lx + 4)}%;top:${Math.min(86, ly + 13)}%;" data-act="open-shop-at-loc" data-dist="${dist.id}" data-loc="${l.id}" title="在${esc(l.name)}选址开店">
+                  ${ic('plus', '', 11)} <span class="ns-pin-label">开店点·${esc(l.name)}</span>
                 </button>
               `;
             }).join('') + allShops.filter(s => s.基础信息.区域ID === dist.id).map((sh, sIdx) => {
               const lvl = sh.经营与装修?.装修档次 || 1;
               const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
               return `
-                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 27}%;top:82%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
+                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 27}%;top:88%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
                   ${ic(lvl >= 3 ? 'crown' : 'storefront', '', 12)} <span class="ns-pin-label">入店·${esc(sh.基础信息.名称)} [T${lvl} ${esc(form.mapBadge)}]</span>
                 </button>
               `;
             }).join(''),
           })}
-          <div class="ns-grid-4">
-            ${distLocs.map(l => {
-              const check = canAccessLocation(this.stat, l.id, l.districtId);
-              const owned = allShops.filter(s => s.基础信息.建筑ID === l.id);
-              const firstShop = owned[0];
-              const firstForm = firstShop ? getShopTierForm(firstShop.基础信息.业态 || firstShop.基础信息.板块, firstShop.经营与装修?.装修档次 || 1) : null;
-              return `
-                <div class="ns-card">
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                    <strong style="color:var(--ns-gold-bright);font-size:12px;">${esc(l.name)}</strong>
-                    <span class="ns-tag">${esc(l.hoursText)}</span>
-                  </div>
-                  <div style="font-size:11px;color:var(--ns-text-dim);margin-bottom:8px;">${esc(l.category)} · 4个位点${firstForm ? ` · 己方T${firstForm.tier}(${esc(firstForm.formName)})` : ''}</div>
-                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="ns-btn sm ${check.ok ? 'primary' : ''}" data-act="enter-l3" data-id="${l.id}" ${check.ok ? '' : 'disabled'}>
-                      ${check.ok ? '探索 L3' : check.reason}
-                    </button>
-                    <button class="ns-btn sm" data-act="open-shop-at-loc" data-dist="${dist.id}" data-loc="${l.id}">${ic('plus', '', 12)} 开店</button>
-                    ${firstShop ? `<button class="ns-btn sm primary" data-act="goto-shop-detail" data-id="${esc(firstShop.基础信息.id)}">${ic('storefront', '', 12)} 入店</button>` : ''}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
         ` : ''}
 
         ${this.mapLevel === 'L3' ? `
@@ -11185,7 +10463,19 @@ class NanseStatusBarUI {
               <button class="ns-map-pin ${this.activeHotspotDrawer?.hsId === h.id ? 'active' : ''}" style="left:${h.xPct}%;top:${h.yPct}%" data-act="open-hotspot" data-loc="${loc.id}" data-hid="${h.id}">
                 <span>${['①','②','③','④'][i]}</span> ${ic(h.icon, '', 12)} <span class="ns-pin-label">${esc(h.label)}</span>
               </button>
-            `).join(''),
+            `).join('') + `
+              <button class="ns-map-pin shop-open-pin" style="left:82%;top:84%;" data-act="open-shop-at-loc" data-dist="${loc.districtId}" data-loc="${loc.id}" title="在此建筑选址开新店">
+                ${ic('plus', '', 12)} <span class="ns-pin-label">开店点 · 在此开新店</span>
+              </button>
+            ` + locOwnedShops.map((sh, sIdx) => {
+              const lvl = sh.经营与装修?.装修档次 || 1;
+              const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
+              return `
+                <button class="ns-map-pin shop-pin ${form.pinClass}" style="left:${18 + (sIdx % 3) * 24}%;top:84%;" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">
+                  ${ic(lvl >= 3 ? 'crown' : 'storefront', '', 12)} <span class="ns-pin-label">入店·${esc(sh.基础信息.名称)} [T${lvl}]</span>
+                </button>
+              `;
+            }).join(''),
           })}
           <!-- 手机窄屏 (<640px) 与快捷 2x2 胶囊栏 -->
           <div class="ns-hs-capsule-grid">
@@ -11195,19 +10485,6 @@ class NanseStatusBarUI {
                 <span class="ns-tag" style="margin-left:auto;">范式${esc(h.paradigm || 'A')}</span>
               </button>
             `).join('')}
-          </div>
-          <div class="ns-card" style="margin-bottom:10px;">
-            <div class="ns-card-header">
-              <div class="ns-card-title">${ic('storefront', '', 15)} ${esc(loc.name)} · 店点快捷操作（开店 / 入店）</div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="ns-btn sm primary" data-act="open-shop-at-loc" data-dist="${loc.districtId}" data-loc="${loc.id}">${ic('plus', '', 13)} 在此地开新店</button>
-                ${locOwnedShops.map(sh => {
-                  const lvl = sh.经营与装修?.装修档次 || 1;
-                  const form = getShopTierForm(sh.基础信息.业态 || sh.基础信息.板块, lvl);
-                  return `<button class="ns-btn sm" data-act="goto-shop-detail" data-id="${esc(sh.基础信息.id)}">${ic('storefront', '', 13)} 入店：${esc(sh.基础信息.名称)} (T${lvl}·${esc(form.formName)})</button>`;
-                }).join('')}
-              </div>
-            </div>
           </div>
           <div class="ns-card">
             <div class="ns-card-header">
@@ -12536,19 +11813,125 @@ class NanseStatusBarUI {
 
   renderOpenShopWizardModal() {
     const w = this.openShopWizard || {};
+    const step = Math.max(1, Math.min(6, Number(w.step || 1)));
     const selDist = w.dist || this.selectedDistrictId || 'd01';
     const selLoc = w.loc || this.selectedLocationId || '';
-    const selFmt = w.fmt || '';
+    const selFmt = w.fmt || (BUSINESS_FORMATS[0] ? BUSINESS_FORMATS[0].name : '轻奢男模咖啡馆');
+    const leaseYears = Number(w.leaseYears || 1);
+    const decorTier = Number(w.decorTier || 1);
+    const decorStyle = w.decorStyle || '暗黑鎏金';
+    const rooms = Number(w.rooms || 4);
+    const shopName = w.name || '临川新锐概念店';
+    const hours = w.hours || '夜间';
+    const pricing = w.pricing || '轻奢标准';
+    const managerId = w.managerId || '';
+    const licenseMode = w.licenseMode || '常规办理';
+
+    const distObj = DISTRICTS.find(d => d.id === selDist) || DISTRICTS[0];
+    const fmtObj = BUSINESS_FORMATS.find(f => f.name === selFmt) || BUSINESS_FORMATS[0];
+    const baseRent = Math.round(((distObj && distObj.baseRent) || 8000) * (leaseYears === 3 ? 0.9 : leaseYears === 2 ? 0.95 : 1.0));
+    const deposit = baseRent * 3;
+    const decorCosts = { 1: 50000, 2: 120000, 3: 280000, 4: 600000 };
+    const decorCost = (decorCosts[decorTier] || 50000) + Math.max(0, rooms - 2) * 8000;
+    const expFee = licenseMode === '加急通道' ? 15000 : 0;
+    const totalCost = deposit + baseRent + decorCost + expFee;
+    const cash = Number(this.stat.玩家角色?.资产?.现金 || 0);
+    const canAfford = cash >= totalCost;
+    const steps = ['1.选址铺位', '2.业态定位', '3.装潢设施', '4.命名门头', '5.人事证照', '6.清算签章'];
+
     return `
-      <div class="ns-modal-backdrop">
-        <div class="ns-modal">
-          <div class="ns-card-header"><div class="ns-card-title">${ic('storefront', '', 16)} 6 步选址开店向导</div><button class="ns-btn sm" data-act="close-shop-wizard">${ic('x-circle', '', 14)}</button></div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">门店名称</label><input class="ns-input" id="ns-sw-name" value="临川新锐概念店"></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">选择区域</label><select class="ns-select" id="ns-sw-dist">${DISTRICTS.map(d => `<option value="${d.id}" ${d.id === selDist ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">绑定地图建筑位点（选填）</label><select class="ns-select" id="ns-sw-loc"><option value="">自动匹配当前区域店点</option>${LOCATIONS.map(l => `<option value="${l.id}" ${l.id === selLoc ? 'selected' : ''}>${l.id} · ${l.name}</option>`).join('')}</select></div>
-            <div><label style="font-size:12px;color:var(--ns-text-dim);">选择业态 (32选1 · 含4阶升级形态)</label><select class="ns-select" id="ns-sw-fmt">${BUSINESS_FORMATS.map(f => `<option value="${esc(f.name)}" ${f.name === selFmt ? 'selected' : ''}>${esc(f.name)} (客单¥${f.baseTicket})</option>`).join('')}</select></div>
-            <button class="ns-btn primary" data-act="confirm-open-shop">确认并加入待办圈</button>
+      <div class="ns-modal-backdrop" data-act="backdrop-close-modal">
+        <div class="ns-modal" onclick="event.stopPropagation()">
+          <div class="ns-card-header">
+            <div class="ns-card-title">${ic('storefront', '', 16)} F01 · 6 步选址开店向导（Step ${step}/6）</div>
+            <div style="display:flex;gap:6px;">
+              <button class="ns-btn sm" data-act="sw-save-draft" title="暂存草稿至MVU">暂存草稿</button>
+              <button class="ns-btn sm" data-act="close-shop-wizard">${ic('x-circle', '', 14)}</button>
+            </div>
+          </div>
+          <div class="ns-wizard-stepper">
+            ${steps.map((lb, i) => `<div class="ns-step-node ${i + 1 === step ? 'active' : (i + 1 < step ? 'done' : '')}" data-act="sw-goto" data-step="${i + 1}">${lb}</div>`).join('')}
+          </div>
+          <div class="ns-wizard-layout">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${step === 1 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">选择城区</label>
+                  <select class="ns-select" id="ns-sw-dist">${DISTRICTS.map(d => `<option value="${d.id}" ${d.id === selDist ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">绑定地图建筑开店点</label>
+                  <select class="ns-select" id="ns-sw-loc"><option value="">自动匹配当前区域开店点</option>${LOCATIONS.filter(l => l.districtId === selDist).map(l => `<option value="${l.id}" ${l.id === selLoc ? 'selected' : ''}>${l.id} · ${l.name}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">租期方案（押三付一）</label>
+                  <select class="ns-select" id="ns-sw-lease">
+                    <option value="1" ${leaseYears === 1 ? 'selected' : ''}>1 年期（标准租金）</option>
+                    <option value="2" ${leaseYears === 2 ? 'selected' : ''}>2 年期（月租 95 折）</option>
+                    <option value="3" ${leaseYears === 3 ? 'selected' : ''}>3 年期（月租 9 折）</option>
+                  </select></div>
+              ` : ''}
+              ${step === 2 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">核心业态（32 选 1）</label>
+                  <select class="ns-select" id="ns-sw-fmt">${BUSINESS_FORMATS.map(f => `<option value="${esc(f.name)}" ${f.name === selFmt ? 'selected' : ''}>${esc(f.name)}（客单¥${f.baseTicket} · 需名望${f.unlockFame || 0}）</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">营业时段</label>
+                  <select class="ns-select" id="ns-sw-hours">${['日间', '夜间', '全天24H'].map(h => `<option value="${h}" ${hours === h ? 'selected' : ''}>${h}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">定价策略</label>
+                  <select class="ns-select" id="ns-sw-pricing">${['亲民走量', '轻奢标准', '高定私享', '黑金会员专供'].map(pr => `<option value="${pr}" ${pricing === pr ? 'selected' : ''}>${pr}</option>`).join('')}</select></div>
+              ` : ''}
+              ${step === 3 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">装修规格档次</label>
+                  <select class="ns-select" id="ns-sw-decor">
+                    <option value="1" ${decorTier === 1 ? 'selected' : ''}>1 档 · 简奢质感（¥50,000）</option>
+                    <option value="2" ${decorTier === 2 ? 'selected' : ''}>2 档 · 精致会所（¥120,000）</option>
+                    <option value="3" ${decorTier === 3 ? 'selected' : ''}>3 档 · 高定私享（¥280,000）</option>
+                    <option value="4" ${decorTier === 4 ? 'selected' : ''}>4 档 · 传世殿堂（¥600,000）</option>
+                  </select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">视觉装潢风格</label>
+                  <select class="ns-select" id="ns-sw-style">${['暗黑鎏金', '新中式雅致', '法式复古', '赛博霓虹', '极简侘寂'].map(st => `<option value="${st}" ${decorStyle === st ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">私密包厢数（每增 1 间 +¥8,000）</label>
+                  <input class="ns-input" type="number" min="2" max="20" id="ns-sw-rooms" value="${rooms}"></div>
+              ` : ''}
+              ${step === 4 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">门店风雅命名</label>
+                  <input class="ns-input" id="ns-sw-name" value="${esc(shopName)}"></div>
+                <div style="padding:14px;border-radius:10px;border:1px solid rgba(212,175,55,0.45);background:linear-gradient(135deg,#1b1723,#0f0d14);text-align:center;">
+                  <div style="font-size:10px;letter-spacing:2px;color:#d4af37;">EMPRESS ATELIER · 门头实时预览</div>
+                  <div class="ns-brand-title" style="font-size:18px;margin:6px 0;color:#fff6d6;">${esc(shopName)}</div>
+                  <div style="font-size:11px;color:#b7a98a;">${esc(distObj ? distObj.name : '')} · ${esc(selFmt)} · ${esc(decorStyle)}</div>
+                </div>
+              ` : ''}
+              ${step === 5 ? `
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">指派筹备店长（可选）</label>
+                  <select class="ns-select" id="ns-sw-mgr"><option value="">暂不指派（开业后再调配）</option>${(this.stat.员工 || []).map(e => `<option value="${esc(e.身份与立绘.id)}" ${managerId === e.身份与立绘.id ? 'selected' : ''}>${esc(e.身份与立绘.姓名)}（${e.身份与立绘.职级}级 · ${e.身份与立绘.轨道}）</option>`).join('')}</select></div>
+                <div><label style="font-size:12px;color:var(--ns-text-dim);">营业与特种证照通道</label>
+                  <select class="ns-select" id="ns-sw-lic">
+                    <option value="常规办理" ${licenseMode === '常规办理' ? 'selected' : ''}>常规办理（免费 · 3 天审批）</option>
+                    <option value="加急通道" ${licenseMode === '加急通道' ? 'selected' : ''}>加急通道（¥15,000 · 当日放行）</option>
+                  </select></div>
+              ` : ''}
+              ${step === 6 ? `
+                <div style="padding:12px;border-radius:10px;border:1px solid rgba(212,175,55,0.4);background:rgba(212,175,55,0.06);font-size:12.5px;line-height:1.7;">
+                  <div><strong>拟开业门店：</strong>${esc(shopName)}（${esc(distObj ? distObj.name : selDist)}）</div>
+                  <div><strong>业态与风格：</strong>${esc(selFmt)} · ${esc(decorStyle)} · ${rooms}间包厢 · ${esc(hours)}/${esc(pricing)}</div>
+                  <div><strong>证照通道：</strong>${esc(licenseMode)}</div>
+                  <div style="margin-top:6px;color:${canAfford ? '#86efac' : '#fda4af'};">
+                    ${canAfford ? '✦ 流动资金充足，点击下方鎏金火漆签章即刻写入 MVU 并开业！' : `⚠ 当前现金缺口 ${fmtMoney(totalCost - cash)}，可保留草稿一键前往银行融资。`}
+                  </div>
+                </div>
+                ${!canAfford ? `<button class="ns-btn" data-act="sw-goto-finance">保留草稿 → 前往 M15 银行授信融资</button>` : ''}
+              ` : ''}
+            </div>
+            <aside class="ns-wizard-sidebar">
+              <div style="font-weight:700;color:#f3d97d;margin-bottom:8px;">✦ 实时投资预算测算</div>
+              <div class="ns-wizard-row"><span>租约押金（3月）</span><span>${fmtMoney(deposit)}</span></div>
+              <div class="ns-wizard-row"><span>首月租金</span><span>${fmtMoney(baseRent)}</span></div>
+              <div class="ns-wizard-row"><span>装潢与包厢</span><span>${fmtMoney(decorCost)}</span></div>
+              <div class="ns-wizard-row"><span>证照加急费</span><span>${fmtMoney(expFee)}</span></div>
+              <div class="ns-wizard-row" style="border-bottom:none;font-weight:700;color:#fff6d6;padding-top:8px;"><span>合计首期投入</span><span>${fmtMoney(totalCost)}</span></div>
+              <div class="ns-wizard-row" style="border-bottom:none;color:${canAfford ? '#86efac' : '#fda4af'};"><span>女帝当前现金</span><span>${fmtMoney(cash)}</span></div>
+            </aside>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid rgba(212,175,55,0.2);">
+            <button class="ns-btn" data-act="sw-prev" ${step <= 1 ? 'disabled' : ''}>← 上一步</button>
+            ${step < 6
+              ? `<button class="ns-btn primary" data-act="sw-next">下一步 →</button>`
+              : `<button class="ns-btn ns-wax-seal-btn" data-act="confirm-open-shop" ${canAfford ? '' : 'disabled'}>✦ 鎏金火漆签章开业</button>`}
           </div>
         </div>
       </div>
@@ -12643,10 +12026,59 @@ class NanseStatusBarUI {
           try { localStorage.setItem('nanse_orb_pos', JSON.stringify({ left: Math.round(rect.left), top: Math.round(rect.top) })); } catch (_) {}
         } else {
           this.collapsed = false;
+          if (window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+            try {
+              const fresh = window.NanseBridge.readStat();
+              if (fresh && typeof fresh === 'object') this.stat = migrateV6ToV7(fresh);
+            } catch (_) {}
+          }
           this.render();
         }
       };
     }
+
+    const winShell = root.querySelector('#ns-window-shell');
+    const topBar = root.querySelector('.ns-topbar');
+    if (winShell && topBar) {
+      let wDrag = false, wsx = 0, wsy = 0, wol = 0, wot = 0;
+      topBar.onpointerdown = e => {
+        if (e.target.closest('button, input, select, [data-act], [data-route], .ns-zoom-group')) return;
+        wDrag = true;
+        wsx = e.clientX; wsy = e.clientY;
+        const rect = winShell.getBoundingClientRect();
+        winShell.classList.add('ns-dragged');
+        wol = rect.left;
+        wot = rect.top;
+        winShell.style.left = `${Math.round(wol)}px`;
+        winShell.style.top = `${Math.round(wot)}px`;
+        try { topBar.setPointerCapture(e.pointerId); } catch (_) {}
+      };
+      topBar.onpointermove = e => {
+        if (!wDrag) return;
+        const vw = window.innerWidth || 1024;
+        const vh = window.innerHeight || 760;
+        const nl = Math.max(-Math.round(winShell.offsetWidth * 0.5), Math.min(vw - 100, Math.round(wol + (e.clientX - wsx))));
+        const nt = Math.max(4, Math.min(vh - 64, Math.round(wot + (e.clientY - wsy))));
+        winShell.style.left = `${nl}px`;
+        winShell.style.top = `${nt}px`;
+      };
+      topBar.onpointerup = () => {
+        if (!wDrag) return;
+        wDrag = false;
+        try {
+          localStorage.setItem('nanse_win_pos', JSON.stringify({
+            left: Math.round(parseFloat(winShell.style.left) || 12),
+            top: Math.round(parseFloat(winShell.style.top) || 12)
+          }));
+        } catch (_) {}
+      };
+    }
+
+    root.addEventListener('error', e => {
+      if (e.target && e.target.tagName === 'IMG') {
+        e.target.classList.add('ns-img-broken');
+      }
+    }, true);
 
     const mapVp = root.querySelector('[data-map-viewport="1"]');
     if (mapVp) {
@@ -12727,10 +12159,6 @@ class NanseStatusBarUI {
   }
 
   handleAction(act, ds, el) {
-    if (act && (act === 'open-phone' || act === 'close-phone' || act.startsWith('phone-'))) {
-      this.phone.handleAction(act, el || { dataset: ds });
-      return;
-    }
     if (act === 'filter-estate-dist') { this.estateDistFilter = ds.id || 'all'; return this.render(); }
     if (act === 'buy-residence') {
       const r = getResidenceById(ds.id);
@@ -12742,6 +12170,21 @@ class NanseStatusBarUI {
     if (act === 'switch-residence') {
       const res = switchActiveResidence(this.stat, ds.id);
       if (res.ok) this.showToast('已切换当前住所，个人面板背景已自动更新！');
+      return this.render();
+    }
+    if (act === 'zoom-out') {
+      this.panelScale = Math.max(0.65, +(this.panelScale - 0.1).toFixed(2));
+      try { localStorage.setItem('nanse_win_scale', String(this.panelScale)); } catch (_) {}
+      return this.render();
+    }
+    if (act === 'zoom-in') {
+      this.panelScale = Math.min(1.25, +(this.panelScale + 0.1).toFixed(2));
+      try { localStorage.setItem('nanse_win_scale', String(this.panelScale)); } catch (_) {}
+      return this.render();
+    }
+    if (act === 'zoom-reset') {
+      this.panelScale = 1;
+      try { localStorage.removeItem('nanse_win_scale'); localStorage.removeItem('nanse_win_pos'); } catch (_) {}
       return this.render();
     }
     if (act === 'toggle-collapse') { this.collapsed = !this.collapsed; return this.render(); }
@@ -12931,8 +12374,7 @@ class NanseStatusBarUI {
       this.todoQueue = [];
       this.todoDrawerOpen = false;
     this.estateDistFilter = 'all';
-    this.phone = new NansePhoneApp(this);
-      this.emitSync('submit_todos', summary);
+this.emitSync('submit_todos', summary);
       return this.showToast(`已提交待办指令：${summary}`);
     }
 
@@ -13060,7 +12502,54 @@ class NanseStatusBarUI {
       return this.showToast('图片与取景锚点已写入 MVU 界面配置');
     }
 
-    if (act === 'open-shop-wizard') { this.openShopWizard = { fmt: ds.fmt || '', dist: this.selectedDistrictId, loc: '' }; return this.render(); }
+    if (act === 'backdrop-close-modal') {
+      this.encounterModal = null; this.imageEditor = null; this.settingsOpen = false;
+      this.assetAssignModal = null; this.crisisModal = null;
+      return this.render();
+    }
+    if (act === 'sw-goto' || act === 'sw-next' || act === 'sw-prev' || act === 'sw-save-draft' || act === 'sw-goto-finance') {
+      const w = this.openShopWizard || { step: 1 };
+      const g = id => { const el = this.mountEl && this.mountEl.querySelector(id); return el ? el.value : undefined; };
+      if (g('#ns-sw-dist') !== undefined) w.dist = g('#ns-sw-dist');
+      if (g('#ns-sw-loc') !== undefined) w.loc = g('#ns-sw-loc');
+      if (g('#ns-sw-lease') !== undefined) w.leaseYears = Number(g('#ns-sw-lease')) || 1;
+      if (g('#ns-sw-fmt') !== undefined) w.fmt = g('#ns-sw-fmt');
+      if (g('#ns-sw-hours') !== undefined) w.hours = g('#ns-sw-hours');
+      if (g('#ns-sw-pricing') !== undefined) w.pricing = g('#ns-sw-pricing');
+      if (g('#ns-sw-decor') !== undefined) w.decorTier = Number(g('#ns-sw-decor')) || 1;
+      if (g('#ns-sw-style') !== undefined) w.decorStyle = g('#ns-sw-style');
+      if (g('#ns-sw-rooms') !== undefined) w.rooms = Math.max(2, Math.min(20, Number(g('#ns-sw-rooms')) || 4));
+      if (g('#ns-sw-name') !== undefined) w.name = g('#ns-sw-name').trim() || '临川新锐概念店';
+      if (g('#ns-sw-mgr') !== undefined) w.managerId = g('#ns-sw-mgr');
+      if (g('#ns-sw-lic') !== undefined) w.licenseMode = g('#ns-sw-lic');
+      if (act === 'sw-next') w.step = Math.min(6, (w.step || 1) + 1);
+      if (act === 'sw-prev') w.step = Math.max(1, (w.step || 1) - 1);
+      if (act === 'sw-goto') w.step = Math.max(1, Math.min(6, Number(ds.step) || 1));
+      this.openShopWizard = w;
+      if (!this.stat.玩家角色.界面配置) this.stat.玩家角色.界面配置 = {};
+      this.stat.玩家角色.界面配置.进行中流程草稿 = { 流程类型: 'F01_OPEN_SHOP', 当前步骤: w.step, 草稿数据: w };
+      if (act === 'sw-save-draft') {
+        this.openShopWizard = null;
+        this.emitSync('wizard_draft', '暂存 F01 开店向导草稿');
+        this.showToast('开店草稿已暂存至 MVU，下次打开可继续。');
+        return;
+      }
+      if (act === 'sw-goto-finance') {
+        this.openShopWizard = null;
+        this.emitSync('wizard_draft', '暂存开店草稿并跳转融资');
+        this.navigate('M15_FINANCE');
+        this.showToast('已为您保留开店草稿，请先办理银行授信融资。');
+        return;
+      }
+      return this.render();
+    }
+    if (act === 'set-ui-theme') {
+      if (!this.stat.玩家角色.界面配置) this.stat.玩家角色.界面配置 = {};
+      this.stat.玩家角色.界面配置.当前视觉主题 = ds.theme || 'obsidian_gold';
+      this.emitSync('ui_theme', '切换视觉主题');
+      return this.render();
+    }
+    if (act === 'open-shop-wizard') { const draft = this.stat.玩家角色?.界面配置?.进行中流程草稿; if (draft && draft.流程类型 === 'F01_OPEN_SHOP' && draft.草稿数据 && !ds.fmt) { this.openShopWizard = { ...draft.草稿数据, step: draft.当前步骤 || 1 }; } else { this.openShopWizard = { step: 1, fmt: ds.fmt || '', dist: this.selectedDistrictId, loc: '' }; } return this.render(); }
     if (act === 'open-shop-at-loc') { this.openShopWizard = { fmt: ds.fmt || '', dist: ds.dist || this.selectedDistrictId, loc: ds.loc || this.selectedLocationId }; return this.render(); }
     if (act === 'close-shop-wizard') { this.openShopWizard = null; return this.render(); }
     if (act === 'confirm-open-shop') {
@@ -13106,14 +12595,8 @@ class NanseStatusBarUI {
 
 function syncStandaloneMountStyle(mount, app) {
   if (!mount || mount.id !== 'nanse-standalone-mount') return;
-  const phoneOpen = !!(app && app.phone && app.phone.isOpen);
-  if (app && !app.collapsed) {
-    mount.style.cssText = 'position:fixed;inset:12px;z-index:2147482900;overflow:auto;pointer-events:auto;background:rgba(10,9,14,0.92);backdrop-filter:blur(8px);border:1px solid rgba(212,175,55,0.35);border-radius:14px;padding:10px;box-shadow:0 18px 60px rgba(0,0,0,0.75);';
-  } else if (phoneOpen) {
-    mount.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:auto;overflow:auto;';
-  } else {
-    mount.style.cssText = 'position:fixed;inset:0;z-index:2147482800;pointer-events:none;overflow:visible;';
-  }
+  // V8.0 铁律：挂载容器永远 pointer-events:none 且 z-index:2800（低于 ST 顶栏 3000 / 抽屉 / 弹窗），绝不阻挡点击 SillyTavern！
+  mount.style.cssText = 'position:fixed;inset:0;z-index:2800;pointer-events:none;overflow:visible;background:transparent;';
 }
 
 function ensureStandaloneApp(startCollapsed) {
@@ -13143,34 +12626,51 @@ function ensureStandaloneApp(startCollapsed) {
   return app;
 }
 
-function openStandalonePhone(appName = 'home') {
+
+function toggleOrbVisibility() {
   if (typeof document === 'undefined') return null;
-  const app = ensureStandaloneApp(true);
-  if (app.phone) {
-    app.phone.open(appName);
+  // 清理任何残留重复挂载节点，保证全局严格单例
+  const allMounts = document.querySelectorAll('#nanse-standalone-mount');
+  if (allMounts.length > 1) {
+    for (let i = 1; i < allMounts.length; i++) allMounts[i].remove();
   }
+  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
+  const app = ensureStandaloneApp(true);
+  if (!existed) {
+    app.orbVisible = true;
+    app.collapsed = true;
+  } else if (app.orbVisible) {
+    app.orbVisible = false;
+    app.collapsed = true;
+    // 关闭悬浮球时强制清空所有瞬态弹窗/抽屉，杜绝幽灵遮罩层
+    app.encounterModal = null;
+    app.imageEditor = null;
+    app.settingsOpen = false;
+    app.openShopWizard = null;
+    app.day0Wizard = null;
+    app.assetAssignModal = null;
+    app.crisisModal = null;
+    app.todoDrawerOpen = false;
+    app.activeHotspotDrawer = null;
+    app.activeShopHotspot = null;
+    app.m24DrawerEmpId = null;
+  } else {
+    app.orbVisible = true;
+    app.collapsed = true;
+    if (window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
+      try {
+        const fresh = window.NanseBridge.readStat();
+        if (fresh && typeof fresh === 'object') app.stat = migrateV6ToV7(fresh);
+      } catch (_) {}
+    }
+  }
+  app.render();
   syncStandaloneMountStyle(app.mountEl, app);
   return app;
 }
 
 function toggleActivePanel() {
-  if (typeof document === 'undefined') return null;
-  const existed = !!(window.__NANSE_LATEST_INSTANCE__ || window.__NANSE_V7_APP__ || window.__NANSE_STANDALONE_APP__);
-  const app = ensureStandaloneApp(false);
-  if (existed) {
-    app.collapsed = !app.collapsed;
-    if (!app.collapsed && window.NanseBridge && typeof window.NanseBridge.readStat === 'function') {
-      try {
-        const fresh = window.NanseBridge.readStat();
-        if (fresh && typeof fresh === 'object') {
-          app.stat = migrateV6ToV7(fresh);
-        }
-      } catch (_) {}
-    }
-    app.render();
-  }
-  syncStandaloneMountStyle(app.mountEl, app);
-  return app;
+  return toggleOrbVisibility();
 }
 
 if (typeof window !== 'undefined') {
@@ -13180,8 +12680,9 @@ if (typeof window !== 'undefined') {
     CDN_BASE,
     createDefaultStatData,
     migrateV6ToV7,
-    openStandalonePhone,
     toggleActivePanel,
+    toggleOrbVisibility,
+    ensureStandaloneApp,
   };
 }
 

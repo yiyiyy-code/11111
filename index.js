@@ -1,10 +1,10 @@
 /**
- * 《女帝·男色经济模拟器》V7.4.2 — SillyTavern 官方扩展入口（纯状态栏版）
+ * 《女帝·男色经济模拟器》V8.0 — SillyTavern 官方扩展入口（纯状态栏版）
  */
 (function () {
   'use strict';
 
-  const VER = '7.4.2';
+  const VER = '8.0.0';
   const CDN_BASE = 'https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
 
   function getScriptBase() {
@@ -23,7 +23,7 @@
       if (!el) {
         el = document.createElement('div');
         el.id = 'nanse-wand-toast';
-        el.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:2147483640;background:rgba(18,16,23,0.96);color:#f3d97d;border:1px solid rgba(212,175,55,0.55);border-radius:999px;padding:7px 16px;font-size:12.5px;box-shadow:0 8px 28px rgba(0,0,0,0.6);pointer-events:none;transition:opacity 0.25s;';
+        el.style.cssText = 'position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9950;background:rgba(18,16,23,0.96);color:#f3d97d;border:1px solid rgba(212,175,55,0.55);border-radius:999px;padding:7px 16px;font-size:12.5px;box-shadow:0 8px 28px rgba(0,0,0,0.6);pointer-events:none;transition:opacity 0.25s;';
         document.body.appendChild(el);
       }
       el.textContent = msg;
@@ -105,15 +105,16 @@
     item.className = 'list-group-item flex-container flexGap5 interactable';
     item.tabIndex = 0;
     item.setAttribute('role', 'button');
-    item.innerHTML = '<div class="fa-solid fa-crown extensionsMenuExtensionButton"></div><span>女帝状态栏 (展开/收起)</span>';
+    item.innerHTML = '<div class="fa-solid fa-crown extensionsMenuExtensionButton"></div><span>女帝状态栏 (显示/关闭悬浮球)</span>';
     item.addEventListener('click', async (e) => {
       e.preventDefault();
       e.stopPropagation();
       if (menu.style) menu.style.display = 'none';
-      showMiniToast('正在切换女帝状态栏...');
+      showMiniToast('正在切换女帝悬浮球...');
       const ui = await ensureNanseUI();
       if (ui && typeof ui.toggleActivePanel === 'function') {
-        ui.toggleActivePanel();
+        const app = ui.toggleOrbVisibility ? ui.toggleOrbVisibility() : ui.toggleActivePanel();
+        if (app) showMiniToast(app.orbVisible ? '已显示女帝悬浮球' : '已关闭女帝悬浮球');
       } else {
         showMiniToast('状态栏加载失败：请确认扩展目录含 dist/nanse-ui.v7.js');
       }
@@ -123,7 +124,6 @@
   }
 
   function init() {
-    ensureNanseUI();
     if (!mountWandMenuEntries()) {
       const obs = new MutationObserver(() => {
         if (mountWandMenuEntries()) obs.disconnect();
