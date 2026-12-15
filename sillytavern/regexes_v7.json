@@ -74,7 +74,7 @@
     "id": "ca45317e-367d-5038-b545-6fdd9b5ccb92",
     "scriptName": "[界面]初始开场向导页",
     "findRegex": "<IntroWizardPlaceHolder/>",
-    "replaceString": "```\n<body>\n<script>\n$('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-intro.v7.html?v=8.0.0', function(_, status){\n  if (status === 'error') $('body').load('/scripts/extensions/third-party/11111/dist/nanse-intro.v7.html?v=8.0.0');\n});\n</script>\n</body>\n```",
+    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-intro.v7.html?v=8.4.1&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-intro.v7.html?v=8.4.1');});})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2
@@ -91,7 +91,7 @@
     "id": "e432c2d4-0fa3-5f25-8391-9c43a07cca84",
     "scriptName": "[界面]日常女帝状态栏",
     "findRegex": "<StatusPlaceHolderImpl/>",
-    "replaceString": "```\n<body>\n<script>\n$('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-panel.v7.html?v=8.0.0', function(_, status){\n  if (status === 'error') $('body').load('/scripts/extensions/third-party/11111/dist/nanse-panel.v7.html?v=8.0.0');\n});\n</script>\n</body>\n```",
+    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-panel.v7.html?v=8.4.1&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-panel.v7.html?v=8.4.1');});})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2

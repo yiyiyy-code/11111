@@ -1,6 +1,5 @@
 {
-  "name": "nanse-economy-simulator-v7",
-  "version": "7.0.0",
-  "type": "module",
+  "name": "nanse-economy-simulator",
+  "version": "8.4.1",
   "private": true
 }

@@ -1,9 +1,10 @@
 <div id="nanse-v7-inline-host" style="margin:0;padding:0;background:transparent;"></div>
 <script>
 (function(){
-  var VER='8.0.0';
-  var CDN='https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
+  var VER='8.4.1';
+  var BUST=VER + '_' + Math.floor(Date.now()/60000);
   var LOCAL='/scripts/extensions/third-party/11111';
+  var CDN='https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
   var hostWin=window, hostDoc=document, isHost=false;
   try {
     if (window.parent && window.parent !== window && window.parent.document && window.parent.document.body) {
@@ -29,8 +30,8 @@
     var l = doc.createElement('link');
     l.id = 'nanse-v7-css';
     l.rel = 'stylesheet';
-    l.href = CDN + '/dist/nanse-ui.v7.css?v=' + VER;
-    l.onerror = function() { l.onerror = null; l.href = LOCAL + '/dist/nanse-ui.v7.css?v=' + VER; };
+    l.href = LOCAL + '/dist/nanse-ui.v7.css?v=' + BUST;
+    l.onerror = function() { l.onerror = null; l.href = CDN + '/dist/nanse-ui.v7.css?v=' + VER; };
     doc.head.appendChild(l);
   }
 
@@ -59,8 +60,8 @@
   }
 
   ensureCss(hostDoc);
-  loadJs(hostDoc, 'nanse-v7-icons-js', CDN + '/dist/nanse-icons.v7.js?v=' + VER, LOCAL + '/dist/nanse-icons.v7.js?v=' + VER, function(){ return !!hostWin.NANSE_ICONS; }, function(){
-    loadJs(hostDoc, 'nanse-v7-ui-js', CDN + '/dist/nanse-ui.v7.js?v=' + VER, LOCAL + '/dist/nanse-ui.v7.js?v=' + VER, function(){ return !!hostWin.NanseUI; }, function(){
+  loadJs(hostDoc, 'nanse-v7-icons-js', LOCAL + '/dist/nanse-icons.v7.js?v=' + BUST, CDN + '/dist/nanse-icons.v7.js?v=' + VER, function(){ return !!hostWin.NANSE_ICONS; }, function(){
+    loadJs(hostDoc, 'nanse-v7-ui-js', LOCAL + '/dist/nanse-ui.v7.js?v=' + BUST, CDN + '/dist/nanse-ui.v7.js?v=' + VER, function(){ return !!hostWin.NanseUI; }, function(){
       if (!hostWin.NanseUI) return;
       if (isHost && typeof hostWin.NanseUI.ensureStandaloneApp === 'function') {
         var existed = !!(hostWin.__NANSE_LATEST_INSTANCE__ || hostWin.__NANSE_STANDALONE_APP__);

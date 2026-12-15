@@ -28,6 +28,47 @@ function deriveEnterpriseStage(rep, fame) {
   return 1;
 }
 
+const ParentProfileSchema = z.object({
+  姓名: z.string().prefault(''),
+  年龄: z.coerce.number().transform(v => _.clamp(Math.round(v), 35, 90)).prefault(50),
+  学历: z.enum(['初中及以下', '高中/中专', '大专', '本科', '硕士', '博士/海外名校']).prefault('本科'),
+  职业与职务: z.string().prefault(''),
+  性格特点: z.string().prefault(''),
+  关系亲密度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(75),
+  可提供资源: z.string().prefault(''),
+});
+
+const EducationCareerSchema = z.object({
+  当前状态: z.enum(['在读学生', '已进入职场', '全职创业者', '自由投资人/家族接班']).prefault('已进入职场'),
+  学历层次: z.enum(['高中/中专', '大专', '本科', '硕士', '博士', '海外名校MBA/海归']).prefault('本科'),
+  毕业或在读学校: z.string().prefault('临川大学'),
+  学校档次: z.enum(['普通院校', '重点211', '顶尖985/双一流', '常春藤/海外名校']).prefault('重点211'),
+  专业方向: z.enum(['工商管理/金融', '艺术设计/审美', '传媒/公关营销', '心理学/社会学', '法学/合规', '医学/医美健康', '计算机/数据科学', '其他自定']).prefault('工商管理/金融'),
+  具体专业名称: z.string().prefault('金融学'),
+  职场行业: z.string().prefault('金融投行'),
+  当前或原职位: z.enum(['在校学生', '基层专员/管培生', '主管/项目经理', '部门总监/高级经理', '合伙人/VP/高管', '家族企业副总']).prefault('主管/项目经理'),
+  工作年限: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 25)).prefault(3),
+  月薪副业收入: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(18000),
+});
+
+const FamilyParentsSchema = z.object({
+  家世档位: z.enum(['贫民', '普通家庭', '中产家庭', '富裕家庭', '豪门']).prefault('中产家庭'),
+  家庭资产规模: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(1200000),
+  家庭起始负债: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
+  家族支持度: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(65),
+  家族压力值: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(35),
+  家庭成员构成: z.array(z.string()).prefault(['父亲', '母亲', '表姐']),
+  家族核心背景事件: z.string().prefault('家族聚会总有人试探你的「正经生意」'),
+  父亲: ParentProfileSchema.prefault({
+    姓名: '沈怀瑾', 年龄: 52, 学历: '硕士', 职业与职务: '律师事务所合伙人',
+    性格特点: '精明理性，给你当军师', 关系亲密度: 78, 可提供资源: '免费法律咨询与合规风控背书',
+  }),
+  母亲: ParentProfileSchema.prefault({
+    姓名: '苏婉清', 年龄: 50, 学历: '硕士', 职业与职务: '私立医院副院长',
+    性格特点: '优雅强势，要求你规矩经营', 关系亲密度: 82, 可提供资源: '医疗医美渠道与高端贵妇圈人脉',
+  }),
+});
+
 // === 1. 玩家资产与界面子结构 ===
 const ResidenceSchema = z.object({
   id: z.string().prefault('res_d01_t1'),
@@ -391,12 +432,36 @@ const CommercialDealSchema = z.object({
 export const Schema = z.object({
   玩家角色: z.object({
     基本信息: z.object({
-      姓名: z.string().prefault('苏晚'),
-      路线: z.enum(['白手起家', '中产优渥', '行业老手', '商界新贵', '豪门千金']).prefault('中产优渥'),
-      家世: z.enum(['白手起家', '中产优渥', '行业老手', '商界新贵', '豪门千金']).prefault('中产优渥'),
+      姓名: z.string().prefault('沈倾城'),
+      年龄: z.coerce.number().transform(v => _.clamp(Math.round(v), 18, 45)).prefault(24),
+      MBTI: z.enum([
+        'INTJ', 'INTP', 'ENTJ', 'ENTP', 'INFJ', 'INFP', 'ENFJ', 'ENFP',
+        'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ', 'ISTP', 'ISFP', 'ESTP', 'ESFP',
+      ]).prefault('ENTJ'),
+      外貌关键词: z.string().prefault('御姐气质，红唇黑发，眼波凌厉'),
+      头像URL: z.string().prefault(''),
+      座右铭: z.string().prefault('男人可以取悦我，但不能定义我。'),
+      最爱颜色: z.string().prefault('黑色'),
+      最爱美食: z.string().prefault('法式甜点'),
+      兴趣爱好: z.array(z.string()).prefault(['品茶', '看展', '投资']),
+      性格标签: z.array(z.string()).prefault(['野心', '果敢', '精致']),
+      身份类型: z.enum(['创业者', '大小姐', '消费者', '基层员工', '集团女帝']).prefault('创业者'),
+      路线: z.enum([
+        '贫民', '普通家庭', '中产家庭', '富裕家庭', '豪门',
+        '白手起家', '中产优渥', '行业老手', '商界新贵', '豪门千金',
+      ]).prefault('中产家庭'),
+      家世: z.enum([
+        '贫民', '普通家庭', '中产家庭', '富裕家庭', '豪门',
+        '白手起家', '中产优渥', '行业老手', '商界新贵', '豪门千金',
+      ]).prefault('中产家庭'),
+      经营起点: z.enum(['传奇起点', '优质起点', '普通起点', '艰难起点', '地狱开局']).prefault('普通起点'),
+      主打业态: z.string().prefault('陪聊工作室'),
+      首店名称: z.string().prefault('绯色公馆'),
       风格: z.string().prefault('铁腕冷峻'),
       立绘ID: z.string().prefault('f_cn_05_ceo_black'),
     }),
+    学历与职场: EducationCareerSchema.prefault({}),
+    家庭与父母: FamilyParentsSchema.prefault({}),
     属性: z.object({
       魅力: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(65),
       商业头脑: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(60),

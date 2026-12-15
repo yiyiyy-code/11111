@@ -1,4 +1,4 @@
-/* 《女帝·男色经济模拟器》V8.0.0 纯状态栏全量打包文件 */
+/* 《女帝·男色经济模拟器》V8.4.1 纯状态栏全量打包文件 */
 (function() {
 'use strict';
 
@@ -1659,6 +1659,11 @@ const DIFFICULTY_PRESETS = Object.freeze({
   },
 });
 const ORIGIN_PRESETS = Object.freeze({
+  贫民:     { id: '贫民', baseCash: 50000, fame: 0, rep: 18, attrs: { 魅力: 62, 商业头脑: 64, 领导力: 60, 社交手腕: 62 } },
+  普通家庭: { id: '普通家庭', baseCash: 200000, fame: 5, rep: 25, attrs: { 魅力: 64, 商业头脑: 62, 领导力: 60, 社交手腕: 62 } },
+  中产家庭: { id: '中产家庭', baseCash: 500000, fame: 15, rep: 35, attrs: { 魅力: 66, 商业头脑: 65, 领导力: 64, 社交手腕: 65 } },
+  富裕家庭: { id: '富裕家庭', baseCash: 1500000, fame: 60, rep: 50, attrs: { 魅力: 74, 商业头脑: 72, 领导力: 72, 社交手腕: 74 } },
+  豪门:     { id: '豪门', baseCash: 5000000, fame: 120, rep: 65, attrs: { 魅力: 82, 商业头脑: 74, 领导力: 78, 社交手腕: 82 } },
   白手起家: { id: '白手起家', baseCash: 200000, fame: 0, rep: 25, attrs: { 魅力: 60, 商业头脑: 62, 领导力: 58, 社交手腕: 60 } },
   中产优渥: { id: '中产优渥', baseCash: 500000, fame: 15, rep: 35, attrs: { 魅力: 65, 商业头脑: 60, 领导力: 60, 社交手腕: 60 } },
   行业老手: { id: '行业老手', baseCash: 800000, fame: 40, rep: 50, attrs: { 魅力: 68, 商业头脑: 72, 领导力: 68, 社交手腕: 70 } },
@@ -1741,7 +1746,37 @@ function createDefaultStatData({
 
   return {
     玩家角色: {
-      基本信息: { 姓名, 路线: origin.id, 家世: origin.id, 风格, 立绘ID: safePortrait },
+      基本信息: {
+        姓名, 年龄: 24, MBTI: 'ENTJ', 外貌关键词: '御姐气质，红唇黑发，眼波凌厉', 头像URL: '',
+        座右铭: '男人可以取悦我，但不能定义我。', 最爱颜色: '黑色', 最爱美食: '法式甜点',
+        兴趣爱好: ['品茶', '看展', '投资'], 性格标签: ['野心', '果敢', '精致'],
+        身份类型: origin.id === '豪门' || origin.id === '豪门千金' ? '大小姐' : '创业者',
+        路线: origin.id, 家世: origin.id, 经营起点: '普通起点', 主打业态: '陪聊工作室', 首店名称: '绯色公馆',
+        风格, 立绘ID: safePortrait,
+      },
+      学历与职场: {
+        当前状态: '已进入职场',
+        学历层次: '本科',
+        毕业或在读学校: '临川大学',
+        学校档次: '重点211',
+        专业方向: '工商管理/金融',
+        具体专业名称: '金融学',
+        职场行业: '金融投行',
+        当前或原职位: '主管/项目经理',
+        工作年限: 3,
+        月薪副业收入: 18000,
+      },
+      家庭与父母: {
+        家世档位: '中产家庭',
+        家庭资产规模: 1200000,
+        家庭起始负债: 0,
+        家族支持度: 65,
+        家族压力值: 35,
+        家庭成员构成: ['父亲', '母亲', '表姐'],
+        家族核心背景事件: '家族聚会总有人试探你的「正经生意」',
+        父亲: { 姓名: '沈怀瑾', 年龄: 52, 学历: '硕士', 职业与职务: '律师事务所合伙人', 性格特点: '精明理性，给你当军师', 关系亲密度: 78, 可提供资源: '免费法律咨询与合规风控背书' },
+        母亲: { 姓名: '苏婉清', 年龄: 50, 学历: '硕士', 职业与职务: '私立医院副院长', 性格特点: '优雅强势，要求你规矩经营', 关系亲密度: 82, 可提供资源: '医疗医美渠道与高端贵妇圈人脉' },
+      },
       属性: {
         魅力: origin.attrs.魅力,
         商业头脑: origin.attrs.商业头脑,
@@ -1986,10 +2021,33 @@ function migrateV6ToV7(rawInput) {
     玩家角色: {
       基本信息: {
         姓名: asStr(pInfo['姓名'], base.玩家角色.基本信息.姓名),
+        年龄: clamp(asNum(pInfo['年龄'], 24), 18, 45),
+        MBTI: asStr(pInfo['MBTI'], 'ENTJ'),
+        外貌关键词: asStr(pInfo['外貌关键词'], '御姐气质，红唇黑发，眼波凌厉'),
+        头像URL: asStr(pInfo['头像URL'], ''),
+        座右铭: asStr(pInfo['座右铭'], '男人可以取悦我，但不能定义我。'),
+        最爱颜色: asStr(pInfo['最爱颜色'], '黑色'),
+        最爱美食: asStr(pInfo['最爱美食'], '法式甜点'),
+        兴趣爱好: asArr(pInfo['兴趣爱好'], ['品茶', '看展', '投资']).filter(x => typeof x === 'string'),
+        性格标签: asArr(pInfo['性格标签'], ['野心', '果敢', '精致']).filter(x => typeof x === 'string'),
+        身份类型: asStr(pInfo['身份类型'], (pInfo['家世'] === '豪门' || pInfo['家世'] === '豪门千金') ? '大小姐' : '创业者'),
         路线: asStr(pInfo['路线'], base.玩家角色.基本信息.路线),
         家世: asStr(pInfo['家世'], base.玩家角色.基本信息.家世),
+        经营起点: asStr(pInfo['经营起点'], '普通起点'),
+        主打业态: asStr(pInfo['主打业态'], '陪聊工作室'),
+        首店名称: asStr(pInfo['首店名称'], '绯色公馆'),
         风格: asStr(pInfo['风格'], base.玩家角色.基本信息.风格),
         立绘ID: PORTRAIT_WHITELIST.has(pInfo['立绘ID']) ? pInfo['立绘ID'] : 'f_cn_05_ceo_black',
+      },
+      学历与职场: {
+        ...base.玩家角色.学历与职场,
+        ...asObj(legacyPlayer['学历与职场']),
+      },
+      家庭与父母: {
+        ...base.玩家角色.家庭与父母,
+        ...asObj(legacyPlayer['家庭与父母']),
+        父亲: { ...base.玩家角色.家庭与父母.父亲, ...asObj(asObj(legacyPlayer['家庭与父母'])['父亲']) },
+        母亲: { ...base.玩家角色.家庭与父母.母亲, ...asObj(asObj(legacyPlayer['家庭与父母'])['母亲']) },
       },
       属性: {
         魅力: clamp(asNum(pAttr['魅力'], 65), 0, 100),
@@ -9912,7 +9970,7 @@ this.toastBanner = null;
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.4.1</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -10176,8 +10234,19 @@ this.toastBanner = null;
                   </div>
                 </div>
                 <div style="flex:1;">
-                  <div class="ns-kv"><span class="k">家世出身</span><span class="v">${esc(p.基本信息.家世)}</span></div>
-                  <div class="ns-kv"><span class="k">处事风格</span><span class="v">${esc(p.基本信息.风格)}</span></div>
+                  <div class="ns-kv"><span class="k">年龄 / MBTI</span><span class="v">${p.基本信息.年龄 || 24}岁 · ${esc(p.基本信息.MBTI || 'ENTJ')}</span></div>
+                  <div class="ns-kv"><span class="k">家世 / 身份</span><span class="v">${esc(p.基本信息.家世)} · ${esc(p.基本信息.身份类型 || '创业者')}</span></div>
+                  <div class="ns-kv"><span class="k">经营起点 / 业态</span><span class="v">${esc(p.基本信息.经营起点 || '普通起点')} · ${esc(p.基本信息.主打业态 || '陪聊工作室')}</span></div>
+                  <div class="ns-kv"><span class="k">外貌气质</span><span class="v">${esc(p.基本信息.外貌关键词 || p.基本信息.风格)}</span></div>
+                  <div class="ns-kv"><span class="k">座右铭</span><span class="v">${esc(p.基本信息.座右铭 || '男人可以取悦我，但不能定义我。')}</span></div>
+                  <div class="ns-kv"><span class="k">偏好（色/食）</span><span class="v">${esc(p.基本信息.最爱颜色 || '黑色')} · ${esc(p.基本信息.最爱美食 || '法式甜点')}</span></div>
+                  <div class="ns-kv"><span class="k">兴趣爱好</span><span class="v">${esc((p.基本信息.兴趣爱好 || ['品茶','看展','投资']).join('、'))}</span></div>
+                  <div class="ns-kv"><span class="k">性格标签</span><span class="v">${esc((p.基本信息.性格标签 || ['野心','果敢','精致']).join(' · '))}</span></div>
+                  <div class="ns-kv"><span class="k">学历 / 院校</span><span class="v">${esc((p.学历与职场 && p.学历与职场.学历层次) || '本科')} · ${esc((p.学历与职场 && p.学历与职场.毕业或在读学校) || '临川大学')}（${esc((p.学历与职场 && p.学历与职场.具体专业名称) || '金融学')}）</span></div>
+                  <div class="ns-kv"><span class="k">职场身份</span><span class="v">${esc((p.学历与职场 && p.学历与职场.当前状态) || '已进入职场')} · ${esc((p.学历与职场 && p.学历与职场.职场行业) || '金融投行')} / ${esc((p.学历与职场 && p.学历与职场.当前或原职位) || '主管/项目经理')}（${(p.学历与职场 && p.学历与职场.工作年限) ?? 3}年）</span></div>
+                  <div class="ns-kv"><span class="k">父亲档案</span><span class="v">${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.姓名) || '沈怀瑾')}（${(p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.年龄) || 52}岁 · ${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.学历) || '硕士')} · ${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.职业与职务) || '律师事务所合伙人')}）</span></div>
+                  <div class="ns-kv"><span class="k">母亲档案</span><span class="v">${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.姓名) || '苏婉清')}（${(p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.年龄) || 50}岁 · ${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.学历) || '硕士')} · ${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.职业与职务) || '私立医院副院长')}）</span></div>
+                  <div class="ns-kv"><span class="k">家族脉络</span><span class="v">支持度 ${(p.家庭与父母 && p.家庭与父母.家族支持度) ?? 65} · 压力 ${(p.家庭与父母 && p.家庭与父母.家族压力值) ?? 35} · ${esc((p.家庭与父母 && p.家庭与父母.家族核心背景事件) || '')}</span></div>
                   <div class="ns-kv"><span class="k">连续熬夜天数</span><span class="v">${p.属性.连续熬夜天数} 天</span></div>
                   <div class="ns-kv"><span class="k">偏爱国籍</span><span class="v">${esc((p.偏好与雷区.偏爱国籍 || []).join(' / '))}</span></div>
                 </div>

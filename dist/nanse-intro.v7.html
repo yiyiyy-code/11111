@@ -1,119 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>女帝·男色经济模拟器 V8.4.1 · 全维开局向导</title>
 <style>
-.ns-intro-card{box-sizing:border-box;width:100%;max-width:720px;margin:8px auto;padding:16px 18px;border-radius:14px;background:radial-gradient(circle at top right,#231a2f 0%,#121018 72%);border:1px solid rgba(212,175,55,0.48);color:#f3ede0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 12px 36px rgba(0,0,0,0.58);}
-.ns-intro-card *{box-sizing:border-box;}
-.ns-intro-title{font-family:"Songti SC","SimSun","STSong",serif;font-size:18px;font-weight:700;color:#f5dc8c;margin:0 0 4px;}
-.ns-intro-sub{font-size:12px;color:#b8ae99;margin:0 0 14px;}
-.ns-intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;}
-.ns-intro-field label{display:block;font-size:11.5px;color:#d6c496;margin-bottom:4px;font-weight:600;}
-.ns-intro-field input,.ns-intro-field select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid rgba(212,175,55,0.35);background:rgba(10,9,15,0.85);color:#f5efe2;font-size:13px;outline:none;}
-.ns-intro-field input:focus,.ns-intro-field select:focus{border-color:#f3d97d;}
-.ns-intro-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(212,175,55,0.2);}
-.ns-intro-btn{padding:9px 18px;border-radius:999px;border:1px solid rgba(243,217,125,0.7);background:linear-gradient(135deg,#e6c366,#b88c2d);color:#141019;font-size:13px;font-weight:700;cursor:pointer;}
-.ns-intro-btn:hover{filter:brightness(1.08);}
-.ns-intro-status{font-size:12px;color:#9fe0b6;}
-@media (max-width:600px){.ns-intro-card{padding:12px;}.ns-intro-grid{grid-template-columns:1fr;}}
+  #ns-intro-v83 {
+    font-family: "Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif;
+    max-width: 820px; margin: 12px auto; padding: 20px 22px;
+    background: linear-gradient(160deg, #171310 0%, #0d0b09 65%, #16110d 100%);
+    color: #f3ead8; border: 1px solid rgba(212,175,55,0.46); border-radius: 16px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.68), inset 0 1px 0 rgba(246,217,122,0.16);
+    box-sizing: border-box;
+  }
+  #ns-intro-v83 * { box-sizing: border-box; }
+  .ni-head { text-align: center; margin-bottom: 10px; }
+  .ni-badge {
+    display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 11px;
+    background: rgba(212,175,55,0.14); border: 1px solid rgba(212,175,55,0.45);
+    color: #f6d97a; letter-spacing: 1px; margin-bottom: 6px;
+  }
+  .ni-head h2 { margin: 0 0 4px; color: #f6d97a; font-size: 21px; letter-spacing: 3px; }
+  .ni-head p { margin: 0; font-size: 12px; color: #b8aa95; }
+  .ni-livebar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 6px;
+    margin: 12px 0; padding: 9px 10px; border-radius: 10px;
+    background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.3);
+  }
+  .ni-live-item { text-align: center; }
+  .ni-live-item .lk { display: block; font-size: 10.5px; color: #bfa97a; }
+  .ni-live-item .lv { display: block; font-size: 13px; font-weight: 800; color: #fff1c2; margin-top: 2px; }
+  .ni-steps { display: flex; justify-content: center; gap: 6px; margin: 12px 0 16px; flex-wrap: wrap; }
+  .ni-steps span {
+    width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.22);
+    color: #9e8f7a; font-size: 12px; cursor: pointer; transition: .2s;
+  }
+  .ni-steps span.done { background: rgba(212,175,55,0.22); color: #f6d97a; border-color: rgba(212,175,55,0.55); }
+  .ni-steps span.active { background: linear-gradient(135deg,#f6d97a,#c4962c); color: #161108; font-weight: 800; border-color: #f6d97a; }
+  .ni-page { display: none; }
+  .ni-page.active { display: block; }
+  .ni-sec-title {
+    color: #f6d97a; font-size: 15px; font-weight: 700; margin: 0 0 10px;
+    padding-bottom: 7px; border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+  .ni-hint { font-size: 11.8px; color: #b5a790; margin: 0 0 10px; line-height: 1.55; }
+  .ni-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .ni-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+  @media (max-width: 620px) { .ni-grid2, .ni-grid3 { grid-template-columns: 1fr; } }
+  .ni-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .ni-field label { font-size: 11.8px; color: #e2cfa4; font-weight: 600; }
+  .ni-field input, .ni-field select, .ni-field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px; font-size: 12.8px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.28); color: #f5ebd8;
+  }
+  .ni-field input:focus, .ni-field select:focus { outline: none; border-color: #f6d97a; }
+  .ni-field select option { background: #191511; color: #f5ebd8; }
+  .ni-subbox {
+    padding: 11px 12px; border-radius: 10px; margin-top: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.22);
+  }
+  .ni-subbox h4 { margin: 0 0 8px; font-size: 13px; color: #f6d97a; }
+  .ni-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px,1fr)); gap: 8px; margin: 8px 0 10px; }
+  .ni-card {
+    padding: 10px; border-radius: 10px; cursor: pointer; transition: .18s;
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(212,175,55,0.22);
+  }
+  .ni-card:hover { border-color: rgba(246,217,122,0.7); }
+  .ni-card.selected { background: rgba(212,175,55,0.16); border-color: #f6d97a; box-shadow: 0 0 0 1px rgba(246,217,122,0.35); }
+  .ni-card h4 { margin: 0 0 4px; color: #f6d97a; font-size: 13px; }
+  .ni-card p { margin: 0; font-size: 11px; color: #c7bba5; line-height: 1.45; }
+  .ni-traits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+  .ni-chip {
+    padding: 4px 9px; border-radius: 999px; font-size: 11.8px; cursor: pointer; user-select: none;
+    background: rgba(255,255,255,0.045); border: 1px solid rgba(212,175,55,0.24); color: #d5c8b0; transition: .15s;
+  }
+  .ni-chip.selected { background: rgba(212,175,55,0.24); border-color: #f6d97a; color: #fff4d2; font-weight: 700; }
+  .ni-summary {
+    background: rgba(255,255,255,0.035); border: 1px solid rgba(212,175,55,0.26);
+    border-radius: 10px; padding: 13px; font-size: 12.2px; line-height: 1.72; color: #ebe0cc;
+  }
+  .ni-summary b { color: #f6d97a; }
+  .ni-world-box {
+    margin-top: 9px; padding: 10px 12px; border-radius: 10px; font-size: 11.8px; line-height: 1.6;
+    background: rgba(212,175,55,0.08); border: 1px dashed rgba(212,175,55,0.38); color: #e2cfa4;
+  }
+  .ni-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(212,175,55,0.2);
+  }
+  .ni-btn {
+    padding: 9px 18px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+    border: none; background: linear-gradient(135deg,#f6d97a,#c4962c); color: #161108;
+  }
+  .ni-btn.sec { background: transparent; border: 1px solid rgba(212,175,55,0.35); color: #e2cfa4; }
+  .ni-btn.go { background: linear-gradient(135deg,#3cb371,#1f7a4c); color: #fff; }
+  .ni-status { margin-top: 9px; text-align: center; font-size: 12px; color: #8be0a4; min-height: 17px; }
+  .ni-sec-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 0 10px; padding-bottom: 7px; border-bottom: 1px solid rgba(212,175,55,0.2);
+  }
+  .ni-sec-row .ni-sec-title { margin: 0; padding: 0; border: none; }
+  .ni-roll-btn {
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    background: rgba(212,175,55,0.14); border: 1px solid rgba(246,217,122,0.52); color: #f6d97a;
+    transition: .18s; white-space: nowrap;
+  }
+  .ni-roll-btn:hover { background: rgba(212,175,55,0.28); color: #fff6d6; transform: translateY(-1px); }
+  .ni-roll-all {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, rgba(246,217,122,0.22), rgba(196,150,44,0.22));
+    border: 1px solid rgba(246,217,122,0.65); color: #ffefc0; transition: .18s;
+  }
+  .ni-roll-all:hover { background: linear-gradient(135deg,#f6d97a,#c4962c); color: #161108; }
+  @keyframes niPulse { 0%{box-shadow:0 0 0 0 rgba(246,217,122,0.55)} 100%{box-shadow:0 0 0 10px rgba(246,217,122,0)} }
+  .ni-livebar.flash { animation: niPulse .45s ease; }
 </style>
-<div class="ns-intro-card" id="ns-intro-wizard">
-  <div class="ns-intro-title">临川市 · 女帝开局档案配置</div>
-  <div class="ns-intro-sub">选定你的家世、难度与首店方向，写入官方 MVU 变量后即可在右下角呼出悬浮球状态栏，并直接回复开场剧情。</div>
-  <div class="ns-intro-grid">
-    <div class="ns-intro-field">
-      <label>女主姓名</label>
-      <input id="ni-name" type="text" value="苏晚" maxlength="16">
+</head>
+<body>
+<div id="ns-intro-v83" data-version="8.4.1">
+  <div class="ni-head">
+    <div class="ni-badge">V8.4.1 · 全维女帝履历 + 父母家世联动 MVU ZOD 4</div>
+    <h2>女帝 · 男色经济模拟器</h2>
+    <p>学历、职场、家世与父母背景均实时联动 MVU 数值与人脉</p>
+    <button type="button" class="ni-roll-all" id="ni-roll-all">🎲 一键随机 Roll 整套女帝开局</button>
+  </div>
+
+  <!-- 实时 MVU 数值联动预览条 -->
+  <div class="ni-livebar" id="ni-livebar">
+    <div class="ni-live-item"><span class="lk">启动资金</span><span class="lv" id="lv-cash">¥500,000</span></div>
+    <div class="ni-live-item"><span class="lk">魅力</span><span class="lv" id="lv-charm">66</span></div>
+    <div class="ni-live-item"><span class="lk">商业头脑</span><span class="lv" id="lv-biz">75</span></div>
+    <div class="ni-live-item"><span class="lk">领导力</span><span class="lv" id="lv-lead">70</span></div>
+    <div class="ni-live-item"><span class="lk">社交手腕</span><span class="lv" id="lv-soc">73</span></div>
+    <div class="ni-live-item"><span class="lk">精力上限</span><span class="lv" id="lv-eng">100</span></div>
+    <div class="ni-live-item"><span class="lk">初始声望</span><span class="lv" id="lv-rep">40</span></div>
+  </div>
+
+  <div class="ni-steps" id="ni-steps">
+    <span class="active" data-step="0">1</span><span data-step="1">2</span>
+    <span data-step="2">3</span><span data-step="3">4</span>
+    <span data-step="4">5</span><span data-step="5">6</span>
+    <span data-step="6">7</span><span data-step="7">8</span>
+  </div>
+
+  <!-- Step 1: 你的形象 -->
+  <div class="ni-page active" data-page="0">
+    <div class="ni-sec-row"><div class="ni-sec-title">第一步 · 女帝基础形象</div><button type="button" class="ni-roll-btn" id="ni-roll-step1">🎲 随机形象</button></div>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>女帝姓名</label><input id="ni-name" type="text" value="沈倾城" maxlength="16"></div>
+      <div class="ni-field"><label>年龄（18–45）</label><input id="ni-age" type="number" value="24" min="18" max="45"></div>
     </div>
-    <div class="ns-intro-field">
-      <label>难度模式</label>
-      <select id="ni-diff">
-        <option value="爽文模式">爽文模式（资金充裕·节奏畅快）</option>
-        <option value="均衡标准" selected>均衡标准（推荐·经营与攻略并重）</option>
-        <option value="硬核经营">硬核经营（现金流与竞争高压）</option>
-      </select>
+    <div class="ni-field"><label>MBTI（16 型 · 实时联动四维与精力）</label><select id="ni-mbti"></select></div>
+    <div class="ni-field"><label>外貌关键词</label><input id="ni-appearance" type="text" value="御姐气质，红唇黑发，眼波凌厉"></div>
+    <div class="ni-field"><label>自定义头像 URL（可选，留空用官方女帝立绘）</label><input id="ni-avatar" type="text" value="" placeholder="https://..."></div>
+  </div>
+
+  <!-- Step 2: 学历与职场履历 -->
+  <div class="ni-page" data-page="1">
+    <div class="ni-sec-row"><div class="ni-sec-title">第二步 · 学历背景与职场履历（实时联动 MVU 属性与积蓄）</div><button type="button" class="ni-roll-btn" id="ni-roll-step2">🎲 随机学历职场</button></div>
+    <p class="ni-hint">无论你是在校大学生、职场精英还是海归高管，学历、学校档次、专业与职位都将真实影响初始商业头脑、领导力、社交手腕、声望与职场积蓄。</p>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>当前履历状态</label>
+        <select id="ni-career-status">
+          <option value="在读学生">在读学生（精力上限+10）</option>
+          <option value="已进入职场" selected>已进入职场（带职级积蓄与能力）</option>
+          <option value="全职创业者">全职创业者（领导力+5 · 商业+5）</option>
+          <option value="自由投资人/家族接班">自由投资人/家族接班（声望+8 · 社交+6）</option>
+        </select>
+      </div>
+      <div class="ni-field"><label>学历层次</label>
+        <select id="ni-edu-level">
+          <option value="高中/中专">高中/中专（精力+5）</option>
+          <option value="大专">大专（社交+3）</option>
+          <option value="本科" selected>本科（商业+4 · 声望+2）</option>
+          <option value="硕士">硕士（商业+7 · 声望+5）</option>
+          <option value="博士">博士（商业+10 · 领导+5 · 声望+8）</option>
+          <option value="海外名校MBA/海归">海外名校MBA/海归（商业+9 · 社交+8 · 声望+10 · 资金+8万）</option>
+        </select>
+      </div>
     </div>
-    <div class="ns-intro-field">
-      <label>出身家世（初始启动资金）</label>
-      <select id="ni-origin">
-        <option value="豪门千金|30000000">豪门千金（¥3000万）</option>
-        <option value="富裕家庭|5000000">富裕家庭（¥500万）</option>
-        <option value="中产优渥|500000" selected>中产优渥（¥50万·默认）</option>
-        <option value="普通家庭|50000">普通家庭（¥5万）</option>
-        <option value="寒门逆袭|0">寒门逆袭（¥0·白手起家）</option>
-      </select>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>毕业 / 在读学校名称</label><input id="ni-school" type="text" value="临川大学" placeholder="如：复旦大学 / 伦敦商学院"></div>
+      <div class="ni-field"><label>学校档次</label>
+        <select id="ni-school-tier">
+          <option value="普通院校">普通院校</option>
+          <option value="重点211" selected>重点 211（声望+3）</option>
+          <option value="顶尖985/双一流">顶尖 985 / 双一流（商业+4 · 声望+6）</option>
+          <option value="常春藤/海外名校">常春藤 / 海外名校（魅力+5 · 社交+6 · 声望+10）</option>
+        </select>
+      </div>
     </div>
-    <div class="ns-intro-field">
-      <label>御下风格</label>
-      <select id="ni-style">
-        <option value="铁腕冷峻" selected>铁腕冷峻</option>
-        <option value="温柔腹黑">温柔腹黑</option>
-        <option value="张扬肆意">张扬肆意</option>
-        <option value="优雅从容">优雅从容</option>
-      </select>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>专业方向（触发专长加成）</label>
+        <select id="ni-major-cat">
+          <option value="工商管理/金融" selected>工商管理/金融（商业+8 · 资金+3万）</option>
+          <option value="艺术设计/审美">艺术设计/审美（魅力+10）</option>
+          <option value="传媒/公关营销">传媒/公关营销（社交+8 · 声望+5）</option>
+          <option value="心理学/社会学">心理学/社会学（社交+6 · 魅力+6）</option>
+          <option value="法学/合规">法学/合规（商业+5 · 领导+5）</option>
+          <option value="医学/医美健康">医学/医美健康（魅力+6 · 商业+4）</option>
+          <option value="计算机/数据科学">计算机/数据科学（商业+9 · 精力+5）</option>
+          <option value="其他自定">其他自定（均衡+3）</option>
+        </select>
+      </div>
+      <div class="ni-field"><label>具体专业名称</label><input id="ni-major-name" type="text" value="金融学" placeholder="如：金融学 / 时尚买手 / 心理学"></div>
     </div>
-    <div class="ns-intro-field">
-      <label>自家新店业态方向</label>
-      <select id="ni-format">
-        <option value="男仆主题咖啡馆" selected>男仆主题咖啡馆</option>
-        <option value="高端情感陪聊工作室">高端情感陪聊工作室</option>
-        <option value="恋陪沉浸剧本杀馆">恋陪沉浸剧本杀馆</option>
-        <option value="男色直播与MCN公会">男色直播与MCN公会</option>
-        <option value="江景高定男模清吧">江景高定男模清吧</option>
-      </select>
-    </div>
-    <div class="ns-intro-field">
-      <label>自家新店名称</label>
-      <input id="ni-shop" type="text" value="暮色玫瑰馆" maxlength="20">
+    <div class="ni-grid3">
+      <div class="ni-field"><label>职场行业（在读可填无）</label><input id="ni-industry" type="text" value="金融投行" placeholder="如：互联网 / 时尚高奢 / 咨询"></div>
+      <div class="ni-field"><label>当前 / 原职场职位</label>
+        <select id="ni-job-title">
+          <option value="在校学生">在校学生（积蓄+0）</option>
+          <option value="基层专员/管培生">基层专员/管培生（积蓄+3万）</option>
+          <option value="主管/项目经理" selected>主管/项目经理（领导+6 · 积蓄+10万）</option>
+          <option value="部门总监/高级经理">部门总监/高级经理（领导+12 · 社交+8 · 积蓄+28万）</option>
+          <option value="合伙人/VP/高管">合伙人/VP/高管（全维高加成 · 积蓄+60万）</option>
+          <option value="家族企业副总">家族企业副总（领导+12 · 声望+12 · 积蓄+50万）</option>
+        </select>
+      </div>
+      <div class="ni-field"><label>工作年限（年）</label><input id="ni-work-years" type="number" value="3" min="0" max="25"></div>
     </div>
   </div>
-  <div class="ns-intro-actions">
-    <span class="ns-intro-status" id="ni-status">等待确认开局配置...</span>
-    <button class="ns-intro-btn" id="ni-confirm" type="button">确认开局并写入 MVU</button>
+
+  <!-- Step 3: 性格与私密偏好 -->
+  <div class="ni-page" data-page="2">
+    <div class="ni-sec-row"><div class="ni-sec-title">第三步 · 性格标签与私密偏好</div><button type="button" class="ni-roll-btn" id="ni-roll-step3">🎲 随机性格偏好</button></div>
+    <div class="ni-field"><label>座右铭</label><input id="ni-motto" type="text" value="男人可以取悦我，但不能定义我。"></div>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>最爱颜色</label><input id="ni-color" type="text" value="黑色"></div>
+      <div class="ni-field"><label>最爱美食</label><input id="ni-food" type="text" value="法式甜点"></div>
+    </div>
+    <div class="ni-field"><label>兴趣爱好（逗号分隔）</label><input id="ni-hobbies" type="text" value="品茶，看展，投资"></div>
+    <div class="ni-field">
+      <label>性格标签（选 3–8 个，已选 <span id="ni-trait-cnt" style="color:#f6d97a">3</span> 个）</label>
+      <div class="ni-traits" id="ni-traits"></div>
+    </div>
   </div>
+
+  <!-- Step 4: 家世背景与父母详细设定 -->
+  <div class="ni-page" data-page="3">
+    <div class="ni-sec-row"><div class="ni-sec-title">第四步 · 家世背景与父母详细档案（自动写入人脉圈与债务/资产）</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ni-roll-btn" id="ni-roll-family">🎲 随机家世+父母</button><button type="button" class="ni-roll-btn" id="ni-roll-parents">🎲 仅随机父母</button></div></div>
+    <p class="ni-hint">点选 5 档家世会自动带出对应阶层的父母模板，你可以直接微调父母的姓名、年龄、学历、职业、性格与资源；高学历/高阶职业父母会额外提升你的声望与社交手腕，并直接写入 MVU 人脉圈！</p>
+    <div class="ni-cards" data-role="family">
+      <div class="ni-card" data-value="贫民"><h4>贫民</h4><p>初始 5 万 · 家庭负债 20 万</p></div>
+      <div class="ni-card" data-value="普通家庭"><h4>普通家庭</h4><p>小康之家 · 初始 20 万</p></div>
+      <div class="ni-card selected" data-value="中产家庭"><h4>中产家庭</h4><p>体面背书 · 初始 50 万</p></div>
+      <div class="ni-card" data-value="富裕家庭"><h4>富裕家庭</h4><p>资源丰厚 · 初始 150 万</p></div>
+      <div class="ni-card" data-value="豪门"><h4>豪门（大小姐）</h4><p>初始 500 万 · 全业态免 Lv</p></div>
+    </div>
+
+    <div class="ni-subbox">
+      <h4>父亲设定</h4>
+      <div class="ni-grid3">
+        <div class="ni-field"><label>父亲姓名</label><input id="ni-f-name" type="text" value="沈怀瑾"></div>
+        <div class="ni-field"><label>年龄</label><input id="ni-f-age" type="number" value="52" min="35" max="90"></div>
+        <div class="ni-field"><label>学历</label>
+          <select id="ni-f-edu">
+            <option value="初中及以下">初中及以下</option><option value="高中/中专">高中/中专</option>
+            <option value="大专">大专</option><option value="本科">本科</option>
+            <option value="硕士" selected>硕士</option><option value="博士/海外名校">博士/海外名校</option>
+          </select>
+        </div>
+      </div>
+      <div class="ni-grid3">
+        <div class="ni-field"><label>职业与职务</label><input id="ni-f-job" type="text" value="律师事务所合伙人"></div>
+        <div class="ni-field"><label>性格特点</label><input id="ni-f-pers" type="text" value="精明理性，给你当军师"></div>
+        <div class="ni-field"><label>可提供资源</label><input id="ni-f-res" type="text" value="免费法律咨询与合规风控背书"></div>
+      </div>
+    </div>
+
+    <div class="ni-subbox">
+      <h4>母亲设定</h4>
+      <div class="ni-grid3">
+        <div class="ni-field"><label>母亲姓名</label><input id="ni-m-name" type="text" value="苏婉清"></div>
+        <div class="ni-field"><label>年龄</label><input id="ni-m-age" type="number" value="50" min="35" max="90"></div>
+        <div class="ni-field"><label>学历</label>
+          <select id="ni-m-edu">
+            <option value="初中及以下">初中及以下</option><option value="高中/中专">高中/中专</option>
+            <option value="大专">大专</option><option value="本科">本科</option>
+            <option value="硕士" selected>硕士</option><option value="博士/海外名校">博士/海外名校</option>
+          </select>
+        </div>
+      </div>
+      <div class="ni-grid3">
+        <div class="ni-field"><label>职业与职务</label><input id="ni-m-job" type="text" value="私立医院副院长"></div>
+        <div class="ni-field"><label>性格特点</label><input id="ni-m-pers" type="text" value="优雅强势，要求你规矩经营"></div>
+        <div class="ni-field"><label>可提供资源</label><input id="ni-m-res" type="text" value="医疗医美渠道与高端贵妇圈人脉"></div>
+      </div>
+    </div>
+
+    <div class="ni-grid2" style="margin-top:8px">
+      <div class="ni-field"><label>家庭成员（逗号分隔）</label><input id="ni-fam-members" type="text" value="父亲，母亲，表姐"></div>
+      <div class="ni-field"><label>家族核心背景事件</label><input id="ni-fam-event" type="text" value="家族聚会总有人试探你的「正经生意」"></div>
+    </div>
+  </div>
+
+  <!-- Step 5: 经营起点 -->
+  <div class="ni-page" data-page="4">
+    <div class="ni-sec-row"><div class="ni-sec-title">第五步 · 经营起点</div><button type="button" class="ni-roll-btn" id="ni-roll-step5">🎲 随机起点</button></div>
+    <p class="ni-hint">决定首店初始状态、资金倍率与声望修正。开局统一为「个体户」单店起步，后续通过经营晋级企业与集团。</p>
+    <div class="ni-cards" data-role="business">
+      <div class="ni-card" data-value="传奇起点"><h4>传奇起点 ★★★★</h4><p>本地网红店，资金×1.2，声望+18。</p></div>
+      <div class="ni-card" data-value="优质起点"><h4>优质起点 ★★★</h4><p>团队初具雏形，资金×1.0，声望+10。</p></div>
+      <div class="ni-card selected" data-value="普通起点"><h4>普通起点 ★★</h4><p>标准单店起步，从零打造男色版图。</p></div>
+      <div class="ni-card" data-value="艰难起点"><h4>艰难起点 ★</h4><p>濒临倒闭，资金×0.7，声望-5。</p></div>
+      <div class="ni-card" data-value="地狱开局"><h4>地狱开局 ★</h4><p>负债丑闻开局，资金×0.5，声望-10。</p></div>
+    </div>
+  </div>
+
+  <!-- Step 6: 主打业态 -->
+  <div class="ni-page" data-page="5">
+    <div class="ni-sec-row"><div class="ni-sec-title">第六步 · 主打业态（32 种店型 · 5 大分类）</div><button type="button" class="ni-roll-btn" id="ni-roll-step6">🎲 随机业态</button></div>
+    <p class="ni-hint" id="ni-biz-hint">普通出身开局可选全部 Lv.1 业态；若第四步选择「豪门」，将自动解锁全部 32 种高阶业态。</p>
+    <div class="ni-field"><label>首店主营业态</label><select id="ni-biz"></select></div>
+  </div>
+
+  <!-- Step 7: 首店命名与系统偏好 -->
+  <div class="ni-page" data-page="6">
+    <div class="ni-sec-row"><div class="ni-sec-title">第七步 · 首店命名与叙事偏好</div><button type="button" class="ni-roll-btn" id="ni-roll-step7">🎲 随机店名与偏好</button></div>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>首店名称（留空自动随机生成）</label><input id="ni-shop" type="text" value="" placeholder="如：绯色公馆 / 暮色执事馆"></div>
+      <div class="ni-field"><label>经营难度</label>
+        <select id="ni-diff">
+          <option value="爽文模式">爽文模式（资金×1.8 · 轻松扩张）</option>
+          <option value="均衡标准" selected>均衡标准（推荐体验）</option>
+          <option value="硬核经营">硬核经营（资金×0.65 · 高压商战）</option>
+        </select>
+      </div>
+    </div>
+    <div class="ni-grid2">
+      <div class="ni-field"><label>状态栏视觉主题</label>
+        <select id="ni-theme">
+          <option value="obsidian_gold" selected>曜石黑金（女帝默认）</option>
+          <option value="velvet_rose">丝绒绯夜（奢靡玫瑰）</option>
+          <option value="jade_ink">翡翠水墨（清冷东方）</option>
+        </select>
+      </div>
+      <div class="ni-field"><label>偏爱男模气质（逗号分隔）</label><input id="ni-pref-style" type="text" value="清冷禁欲，忠犬年下"></div>
+    </div>
+    <div class="ni-field"><label>雷区标签（可选，逗号分隔）</label><input id="ni-taboo" type="text" value="" placeholder="如：暴力，背叛"></div>
+  </div>
+
+  <!-- Step 8: 总览确认并开局 -->
+  <div class="ni-page" data-page="7">
+    <div class="ni-sec-title">第八步 · 全维档案总览确认与一键开局</div>
+    <div class="ni-summary" id="ni-summary"></div>
+    <div class="ni-world-box">
+      <b>本次开局将同步一次性写入完整临川世界（7 大顶层变量）：</b><br>
+      女帝全维档案（形象+学历职场+性格+家世父母） · 父母自动入驻人脉圈 · 8 大行政区格局 · 3 强竞争对手 · 4 名待面试男模 · 3 位 VIP 贵宾 · 2 张定制工单 · 3 份高奢商单 · 3 件拍卖拍品 · 3 支临川股市标的 · 4 条全城热搜 · 3 项日程与主线任务
+    </div>
+  </div>
+
+  <div class="ni-nav">
+    <button class="ni-btn sec" id="ni-prev" style="display:none">上一步</button>
+    <div style="flex:1"></div>
+    <button class="ni-btn" id="ni-next">下一步</button>
+    <button class="ni-btn go" id="ni-start" style="display:none">开启女帝之路（写入 MVU）</button>
+  </div>
+  <div class="ni-status" id="ni-status"></div>
 </div>
+
 <script>
 (function(){
-  var btn = document.getElementById('ni-confirm');
-  var stEl = document.getElementById('ni-status');
-  function getApi(){
-    var wins = [window];
-    try { if (window.parent && window.parent !== window) wins.push(window.parent); } catch (_) {}
-    try { if (window.top && window.top !== window) wins.push(window.top); } catch (_) {}
-    for (var i = 0; i < wins.length; i++) {
-      var w = wins[i];
-      if (!w) continue;
-      if (w.TavernHelper && typeof w.TavernHelper.insertOrAssignVariables === 'function') return w.TavernHelper;
-      if (typeof w.insertOrAssignVariables === 'function') return w;
+  var root = document.getElementById('ns-intro-v83');
+  if (!root || root.dataset.bound) return;
+  root.dataset.bound = '1';
+
+  var MBTI = [
+    ['INTJ','战略家','商业+8 · 领导+4'],['INTP','思考者','商业+8 · 精力+4'],
+    ['ENTJ','统帅','社交+4 · 商业+4 · 领导+4'],['ENTP','辩手','社交+4 · 商业+4 · 精力+4'],
+    ['INFJ','倡导者','商业+4 · 魅力+7 · 领导+4'],['INFP','调停者','商业+4 · 魅力+7 · 精力+4'],
+    ['ENFJ','教育家','社交+4 · 魅力+7 · 领导+4'],['ENFP','追梦者','社交+4 · 魅力+7 · 精力+4'],
+    ['ISTJ','检查者','商业+8 · 领导+7'],['ISFJ','守护者','商业+4 · 魅力+4 · 领导+7'],
+    ['ESTJ','监督者','社交+4 · 商业+4 · 领导+7'],['ESFJ','东道主','社交+4 · 魅力+4 · 领导+7'],
+    ['ISTP','鉴赏家','商业+8 · 领导+3 · 精力+4'],['ISFP','艺术家','商业+4 · 魅力+4 · 领导+3 · 精力+4'],
+    ['ESTP','冒险者','社交+4 · 商业+4 · 领导+3 · 精力+4'],['ESFP','表演者','社交+4 · 魅力+4 · 领导+3 · 精力+4']
+  ];
+  var TRAITS = ['野心','果敢','精致','强势','风流','神秘','理性','护短','开朗','内向','热情','冷淡','温柔','暴躁','自信','自卑','腹黑','天然','傲娇','病娇','理智','感性','毒舌','沉默','胆怯','勇敢','倔强','随和','果断','犹豫','细腻','粗犷','幽默','高冷','宠溺','占有欲强','长袖善舞','雷厉风行','锱铢必较'];
+  var BIZ = [
+    { cat:'陪伴社交', items:[['牛郎店',1],['男模会所',3],['陪聊工作室',1],['限时恋人工作室',2],['男仆咖啡',2],['男性SPA',4],['线下陪游',3],['交友俱乐部',5],['高端会所',6]] },
+    { cat:'直播内容', items:[['直播公会',2],['个播工作室',1],['团播基地',3],['带货直播间',3],['短视频基地',4],['音频直播',1]] },
+    { cat:'演艺', items:[['地偶剧场',3],['偶像养成工作室',4],['音乐酒吧',3],['才艺工作室',2],['男团运营',5]] },
+    { cat:'沉浸娱乐', items:[['剧本杀店',1],['密室逃脱',2],['沉浸式剧场',5],['实景推理',4],['鬼屋',2]] },
+    { cat:'服务实体', items:[['执事咖啡',1],['主题餐厅',3],['美容沙龙',2],['买手店',4],['健身私教',2],['酒馆',1],['高定店',6]] }
+  ];
+  var FAMILY_TEMPLATES = {
+    '贫民': {
+      cash:50000, rep:18, assets:50000, debt:200000, sup:55, press:85, members:'父亲，母亲，弟弟',
+      event:'弟弟的学费和父亲的医药费是压在头上的两座山',
+      f:{ name:'顾大勇', age:54, edu:'初中及以下', job:'夜班出租车司机', pers:'沉默寡言，寄全部希望于你', res:'熟悉全城街巷与底层门路' },
+      m:{ name:'李秀英', age:51, edu:'初中及以下', job:'超市理货员', pers:'坚韧唠叨，舍不得花钱', res:'偷偷给你塞生活费与邻里照应' }
+    },
+    '普通家庭': {
+      cash:200000, rep:25, assets:300000, debt:0, sup:60, press:55, members:'父亲，母亲',
+      event:'父母希望你「三十岁前成家立业」，抵押老房给你凑启动资金',
+      f:{ name:'陆建国', age:53, edu:'大专', job:'国企科长', pers:'谨慎务实，担心你做生意吃亏', res:'本地国企与基础行政办事经验' },
+      m:{ name:'王淑芬', age:50, edu:'本科', job:'重点中学教师', pers:'温柔支持，怕你学坏', res:'桃李满城的学生与家长圈口碑' }
+    },
+    '中产家庭': {
+      cash:500000, rep:35, assets:1200000, debt:0, sup:68, press:38, members:'父亲，母亲，表姐',
+      event:'家族聚会总有人试探你的「正经生意」',
+      f:{ name:'沈怀瑾', age:52, edu:'硕士', job:'律师事务所合伙人', pers:'精明理性，给你当军师', res:'免费法律咨询与合规风控背书' },
+      m:{ name:'苏婉清', age:50, edu:'硕士', job:'私立医院副院长', pers:'优雅强势，要求你规矩经营', res:'医疗医美渠道与高端贵妇圈人脉' }
+    },
+    '富裕家庭': {
+      cash:1500000, rep:50, assets:5000000, debt:0, sup:72, press:48, members:'父亲，母亲，哥哥，叔叔',
+      event:'家族企业内斗暗流涌动，你要用业绩证明自己',
+      f:{ name:'林振华', age:55, edu:'硕士', job:'地产开发公司董事', pers:'雷厉风行，拿你当继承人培养', res:'黄金商圈铺位优先选址权' },
+      m:{ name:'周雅琴', age:52, edu:'本科', job:'慈善基金会主席', pers:'八面玲珑，教你社交手腕', res:'临川顶级名媛与高净值女客圈' }
+    },
+    '豪门': {
+      cash:5000000, rep:65, assets:30000000, debt:0, sup:65, press:60, members:'父亲，母亲，兄长，家族元老',
+      event:'你姓的那个字在这座城市颇有分量，全城都在看你的商业首秀',
+      f:{ name:'秦震寰', age:58, edu:'博士/海外名校', job:'跨国资本控股集团董事长', pers:'深沉威严，只看结果不看过程', res:'顶级银行授信与资本并购通道' },
+      m:{ name:'白若霜', age:54, edu:'博士/海外名校', job:'高奢艺术品收藏家 / 时尚集团董事', pers:'高贵冷艳，审美挑剔至极', res:'高奢品牌联名与顶流时尚资源' }
     }
-    return null;
+  };
+  var BIZ_TIER = {
+    '传奇起点': { cashMult:1.2, repBonus:18 },
+    '优质起点': { cashMult:1.0, repBonus:10 },
+    '普通起点': { cashMult:1.0, repBonus:0 },
+    '艰难起点': { cashMult:0.7, repBonus:-5 },
+    '地狱开局': { cashMult:0.5, repBonus:-10 }
+  };
+  var DIFF_MULT = { '爽文模式':1.8, '均衡标准':1.0, '硬核经营':0.65 };
+  var RAND_SHOPS = ['绯色公馆','暮色执事馆','云端夜色','金樽花影','暗香浮月','星海男色沙龙'];
+
+  var selectedFamily = '中产家庭';
+  var selectedBizTier = '普通起点';
+  var selectedTraits = new Set(['野心','果敢','精致']);
+
+  var mbtiSel = document.getElementById('ni-mbti');
+  MBTI.forEach(function(m){
+    var o = document.createElement('option');
+    o.value = m[0]; o.textContent = m[0] + ' · ' + m[1] + '（' + m[2] + '）';
+    if (m[0] === 'ENTJ') o.selected = true;
+    mbtiSel.appendChild(o);
+  });
+
+  var traitBox = document.getElementById('ni-traits');
+  var cntEl = document.getElementById('ni-trait-cnt');
+  TRAITS.forEach(function(t){
+    var el = document.createElement('span');
+    el.className = 'ni-chip' + (selectedTraits.has(t) ? ' selected' : '');
+    el.textContent = t;
+    el.addEventListener('click', function(){
+      if (selectedTraits.has(t)) { selectedTraits.delete(t); el.classList.remove('selected'); }
+      else {
+        if (selectedTraits.size >= 8) { document.getElementById('ni-status').textContent = '最多选择 8 个性格标签'; return; }
+        selectedTraits.add(t); el.classList.add('selected');
+      }
+      cntEl.textContent = String(selectedTraits.size);
+      document.getElementById('ni-status').textContent = '';
+    });
+    traitBox.appendChild(el);
+  });
+
+  function applyFamilyTemplate(tier){
+    var t = FAMILY_TEMPLATES[tier] || FAMILY_TEMPLATES['中产家庭'];
+    document.getElementById('ni-f-name').value = t.f.name;
+    document.getElementById('ni-f-age').value = t.f.age;
+    document.getElementById('ni-f-edu').value = t.f.edu;
+    document.getElementById('ni-f-job').value = t.f.job;
+    document.getElementById('ni-f-pers').value = t.f.pers;
+    document.getElementById('ni-f-res').value = t.f.res;
+    document.getElementById('ni-m-name').value = t.m.name;
+    document.getElementById('ni-m-age').value = t.m.age;
+    document.getElementById('ni-m-edu').value = t.m.edu;
+    document.getElementById('ni-m-job').value = t.m.job;
+    document.getElementById('ni-m-pers').value = t.m.pers;
+    document.getElementById('ni-m-res').value = t.m.res;
+    document.getElementById('ni-fam-members').value = t.members;
+    document.getElementById('ni-fam-event').value = t.event;
   }
-  btn.addEventListener('click', function(){
-    var name = (document.getElementById('ni-name').value || '苏晚').trim();
-    var diff = document.getElementById('ni-diff').value;
-    var origParts = document.getElementById('ni-origin').value.split('|');
-    var origin = origParts[0];
-    var cash = parseInt(origParts[1], 10) || 0;
-    var style = document.getElementById('ni-style').value;
-    var fmt = document.getElementById('ni-format').value;
-    var shopName = (document.getElementById('ni-shop').value || '暮色玫瑰馆').trim();
-    var patch = {
-      stat_data: {
-        '玩家角色': {
-          '基本信息': { '姓名': name, '路线': origin, '家世': origin, '风格': style },
-          '资产': { '现金': cash }
-        },
-        '世界状态': {
-          '难度模式': diff,
-          '初始店铺意向': fmt + ' · ' + shopName
-        }
-      }
+
+  function renderBizOptions(){
+    var bizSel = document.getElementById('ni-biz');
+    var prevVal = bizSel.value || '陪聊工作室';
+    bizSel.innerHTML = '';
+    var unlockAll = (selectedFamily === '豪门');
+    document.getElementById('ni-biz-hint').textContent = unlockAll
+      ? '已触发「豪门大小姐」特权：全部 32 种业态（含 Lv.2–Lv.6 高阶店型）均已为你解锁！'
+      : '普通出身开局可选全部 Lv.1 业态；若第四步选择「豪门」，将自动解锁全部 32 种高阶业态。';
+    BIZ.forEach(function(g){
+      var og = document.createElement('optgroup');
+      og.label = g.cat + '（' + g.items.length + ' 种）';
+      g.items.forEach(function(it){
+        var o = document.createElement('option');
+        o.value = it[0];
+        o.textContent = (it[1] === 1 || unlockAll) ? it[0] + '（Lv.' + it[1] + '）' : it[0] + '（Lv.' + it[1] + ' 解锁）';
+        if (it[1] > 1 && !unlockAll) o.disabled = true;
+        if (it[0] === prevVal && !o.disabled) o.selected = true;
+        og.appendChild(o);
+      });
+      bizSel.appendChild(og);
+    });
+  }
+  renderBizOptions();
+
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, Math.round(v))); }
+
+  function gather(){
+    var name = (document.getElementById('ni-name').value || '沈倾城').trim();
+    var age = clamp(parseInt(document.getElementById('ni-age').value, 10) || 24, 18, 45);
+    var mbti = document.getElementById('ni-mbti').value || 'ENTJ';
+    var appearance = (document.getElementById('ni-appearance').value || '御姐气质，红唇黑发，眼波凌厉').trim();
+    var avatarUrl = (document.getElementById('ni-avatar').value || '').trim();
+
+    var careerStatus = document.getElementById('ni-career-status').value;
+    var eduLevel = document.getElementById('ni-edu-level').value;
+    var school = (document.getElementById('ni-school').value || '临川大学').trim();
+    var schoolTier = document.getElementById('ni-school-tier').value;
+    var majorCat = document.getElementById('ni-major-cat').value;
+    var majorName = (document.getElementById('ni-major-name').value || '金融学').trim();
+    var industry = (document.getElementById('ni-industry').value || '金融投行').trim();
+    var jobTitle = document.getElementById('ni-job-title').value;
+    var workYears = clamp(parseInt(document.getElementById('ni-work-years').value, 10) || 0, 0, 25);
+
+    var motto = (document.getElementById('ni-motto').value || '男人可以取悦我，但不能定义我。').trim();
+    var color = (document.getElementById('ni-color').value || '黑色').trim();
+    var food = (document.getElementById('ni-food').value || '法式甜点').trim();
+    var hobbies = (document.getElementById('ni-hobbies').value || '').split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);
+    var traits = Array.from(selectedTraits);
+
+    var famTpl = FAMILY_TEMPLATES[selectedFamily] || FAMILY_TEMPLATES['中产家庭'];
+    var father = {
+      姓名: (document.getElementById('ni-f-name').value || famTpl.f.name).trim(),
+      年龄: clamp(parseInt(document.getElementById('ni-f-age').value, 10) || famTpl.f.age, 35, 90),
+      学历: document.getElementById('ni-f-edu').value,
+      职业与职务: (document.getElementById('ni-f-job').value || famTpl.f.job).trim(),
+      性格特点: (document.getElementById('ni-f-pers').value || famTpl.f.pers).trim(),
+      关系亲密度: 78,
+      可提供资源: (document.getElementById('ni-f-res').value || famTpl.f.res).trim()
     };
-    var api = getApi();
-    if (api && typeof api.insertOrAssignVariables === 'function') {
-      try { api.insertOrAssignVariables(patch, { type: 'message', message_id: 0 }); } catch (_) {
-        try { api.insertOrAssignVariables(patch, { type: 'chat' }); } catch (__) {}
+    var mother = {
+      姓名: (document.getElementById('ni-m-name').value || famTpl.m.name).trim(),
+      年龄: clamp(parseInt(document.getElementById('ni-m-age').value, 10) || famTpl.m.age, 35, 90),
+      学历: document.getElementById('ni-m-edu').value,
+      职业与职务: (document.getElementById('ni-m-job').value || famTpl.m.job).trim(),
+      性格特点: (document.getElementById('ni-m-pers').value || famTpl.m.pers).trim(),
+      关系亲密度: 82,
+      可提供资源: (document.getElementById('ni-m-res').value || famTpl.m.res).trim()
+    };
+    var famMembers = (document.getElementById('ni-fam-members').value || famTpl.members).split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);
+    var famEvent = (document.getElementById('ni-fam-event').value || famTpl.event).trim();
+
+    var biz = document.getElementById('ni-biz').value || '陪聊工作室';
+    var shopName = (document.getElementById('ni-shop').value || '').trim() || RAND_SHOPS[Math.floor(Math.random()*RAND_SHOPS.length)];
+    var diff = document.getElementById('ni-diff').value || '均衡标准';
+    var theme = document.getElementById('ni-theme').value || 'obsidian_gold';
+    var prefStyle = (document.getElementById('ni-pref-style').value || '').split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);
+    var taboo = (document.getElementById('ni-taboo').value || '').split(/[,，、]/).map(function(s){return s.trim();}).filter(Boolean);
+
+    // ===== 实时 MVU 数值联动计算 =====
+    var charm = 58, bizIQ = 54, lead = 54, social = 54, maxEng = 100;
+    var rep = famTpl.rep;
+    var bonusCash = 0;
+
+    // 1. MBTI 联动
+    if (mbti[0] === 'E') social += 4; else bizIQ += 4;
+    if (mbti[1] === 'N') charm += 3; else lead += 3;
+    if (mbti[2] === 'T') bizIQ += 4; else charm += 4;
+    if (mbti[3] === 'J') lead += 4; else maxEng += 4;
+
+    // 2. 学历层次联动
+    if (eduLevel === '高中/中专') { maxEng += 5; }
+    else if (eduLevel === '大专') { social += 3; }
+    else if (eduLevel === '本科') { bizIQ += 4; rep += 2; }
+    else if (eduLevel === '硕士') { bizIQ += 7; rep += 5; }
+    else if (eduLevel === '博士') { bizIQ += 10; lead += 5; rep += 8; }
+    else if (eduLevel === '海外名校MBA/海归') { bizIQ += 9; social += 8; rep += 10; bonusCash += 80000; }
+
+    // 3. 学校档次联动
+    if (schoolTier === '重点211') { rep += 3; }
+    else if (schoolTier === '顶尖985/双一流') { bizIQ += 4; rep += 6; }
+    else if (schoolTier === '常春藤/海外名校') { charm += 5; social += 6; rep += 10; }
+
+    // 4. 专业方向联动
+    if (majorCat === '工商管理/金融') { bizIQ += 8; bonusCash += 30000; }
+    else if (majorCat === '艺术设计/审美') { charm += 10; }
+    else if (majorCat === '传媒/公关营销') { social += 8; rep += 5; }
+    else if (majorCat === '心理学/社会学') { social += 6; charm += 6; }
+    else if (majorCat === '法学/合规') { bizIQ += 5; lead += 5; }
+    else if (majorCat === '医学/医美健康') { charm += 6; bizIQ += 4; }
+    else if (majorCat === '计算机/数据科学') { bizIQ += 9; maxEng += 5; }
+    else { charm += 3; bizIQ += 3; }
+
+    // 5. 职场状态与职位联动
+    var monthlySalary = 0;
+    if (careerStatus === '在读学生') { maxEng += 10; }
+    else if (careerStatus === '全职创业者') { lead += 5; bizIQ += 5; }
+    else if (careerStatus === '自由投资人/家族接班') { rep += 8; social += 6; }
+
+    if (jobTitle === '基层专员/管培生') { bonusCash += 30000; maxEng += 3; monthlySalary = 9000; }
+    else if (jobTitle === '主管/项目经理') { lead += 6; bizIQ += 4; bonusCash += 100000; monthlySalary = 18000; }
+    else if (jobTitle === '部门总监/高级经理') { lead += 12; social += 8; rep += 8; bonusCash += 280000; monthlySalary = 38000; }
+    else if (jobTitle === '合伙人/VP/高管') { lead += 16; bizIQ += 12; social += 12; rep += 15; bonusCash += 600000; monthlySalary = 80000; }
+    else if (jobTitle === '家族企业副总') { lead += 12; social += 10; rep += 12; bonusCash += 500000; monthlySalary = 60000; }
+
+    // 6. 父母高学历/高阶背景联动
+    ['硕士', '博士/海外名校'].indexOf(father.学历) >= 0 && (social += 4, rep += 4);
+    ['硕士', '博士/海外名校'].indexOf(mother.学历) >= 0 && (social += 4, rep += 4);
+
+    // 7. 经营起点与难度联动
+    var tierCfg = BIZ_TIER[selectedBizTier] || BIZ_TIER['普通起点'];
+    var finalCash = Math.round((famTpl.cash + bonusCash) * tierCfg.cashMult * (DIFF_MULT[diff] || 1.0));
+    var finalRep = clamp(rep + tierCfg.repBonus, 0, 100);
+    var identity = selectedFamily === '豪门' ? '大小姐' : '创业者';
+
+    return {
+      name:name, age:age, mbti:mbti, appearance:appearance, avatarUrl:avatarUrl,
+      careerStatus:careerStatus, eduLevel:eduLevel, school:school, schoolTier:schoolTier,
+      majorCat:majorCat, majorName:majorName, industry:industry, jobTitle:jobTitle, workYears:workYears, monthlySalary:monthlySalary,
+      motto:motto, color:color, food:food, hobbies:hobbies.length?hobbies:['品茶','看展','投资'], traits:traits,
+      family:selectedFamily, famTpl:famTpl, father:father, mother:mother, famMembers:famMembers, famEvent:famEvent,
+      bizTier:selectedBizTier, biz:biz, shopName:shopName, diff:diff, theme:theme, prefStyle:prefStyle, taboo:taboo,
+      attrs: { 魅力:clamp(charm,40,100), 商业头脑:clamp(bizIQ,40,100), 领导力:clamp(lead,40,100), 社交手腕:clamp(social,40,100), 基础精力上限:clamp(maxEng,100,120) },
+      finalCash:finalCash, finalRep:finalRep, identity:identity
+    };
+  }
+
+  function refreshLiveBar(){
+    var g = gather();
+    document.getElementById('lv-cash').textContent = '¥' + g.finalCash.toLocaleString();
+    document.getElementById('lv-charm').textContent = g.attrs.魅力;
+    document.getElementById('lv-biz').textContent = g.attrs.商业头脑;
+    document.getElementById('lv-lead').textContent = g.attrs.领导力;
+    document.getElementById('lv-soc').textContent = g.attrs.社交手腕;
+    document.getElementById('lv-eng').textContent = g.attrs.基础精力上限;
+    document.getElementById('lv-rep').textContent = g.finalRep;
+  }
+
+  root.querySelectorAll('input,select').forEach(function(el){
+    el.addEventListener('change', refreshLiveBar);
+    el.addEventListener('input', refreshLiveBar);
+  });
+
+  root.querySelectorAll('.ni-cards[data-role]').forEach(function(grp){
+    grp.querySelectorAll('.ni-card').forEach(function(card){
+      card.addEventListener('click', function(){
+        grp.querySelectorAll('.ni-card').forEach(function(c){ c.classList.remove('selected'); });
+        card.classList.add('selected');
+        if (grp.dataset.role === 'family') {
+          selectedFamily = card.dataset.value;
+          applyFamilyTemplate(selectedFamily);
+          renderBizOptions();
+        } else {
+          selectedBizTier = card.dataset.value;
+        }
+        refreshLiveBar();
+      });
+    });
+  });
+
+  var pages = root.querySelectorAll('.ni-page');
+  var stepDots = root.querySelectorAll('#ni-steps span');
+  var cur = 0;
+
+  function showPage(idx){
+    cur = idx;
+    pages.forEach(function(p, i){ p.classList.toggle('active', i === idx); });
+    stepDots.forEach(function(s, i){ s.classList.toggle('active', i === idx); s.classList.toggle('done', i < idx); });
+    document.getElementById('ni-prev').style.display = idx === 0 ? 'none' : '';
+    document.getElementById('ni-next').style.display = idx === pages.length - 1 ? 'none' : '';
+    document.getElementById('ni-start').style.display = idx === pages.length - 1 ? '' : 'none';
+    refreshLiveBar();
+    if (idx === pages.length - 1) {
+      var g = gather();
+      document.getElementById('ni-summary').innerHTML =
+        '<b>女帝档案</b>：' + g.name + '（' + g.age + '岁 · ' + g.mbti + ' · ' + g.identity + '）｜外貌：' + g.appearance + '<br>' +
+        '<b>学历与职场</b>：' + g.eduLevel + ' · ' + g.school + '（' + g.schoolTier + ' · ' + g.majorName + '）｜' + g.careerStatus + ' · ' + g.industry + ' / ' + g.jobTitle + '（' + g.workYears + '年）<br>' +
+        '<b>性格与偏好</b>：「' + g.motto + '」｜性格：' + g.traits.join('·') + '｜爱好：' + g.hobbies.join('、') + '｜最爱：' + g.color + ' / ' + g.food + '<br>' +
+        '<b>父母与家世</b>：' + g.family + '（父：' + g.father.姓名 + ' ' + g.father.年龄 + '岁 ' + g.father.学历 + ' ' + g.father.职业与职务 + '｜母：' + g.mother.姓名 + ' ' + g.mother.年龄 + '岁 ' + g.mother.学历 + ' ' + g.mother.职业与职务 + '）<br>' +
+        '<b>MVU 联动结果</b>：启动资金 <b>¥' + g.finalCash.toLocaleString() + '</b> · 声望 <b>' + g.finalRep + '</b> · 魅力 ' + g.attrs.魅力 + ' / 商业 ' + g.attrs.商业头脑 + ' / 领导 ' + g.attrs.领导力 + ' / 社交 ' + g.attrs.社交手腕 + ' / 精力上限 ' + g.attrs.基础精力上限 + (g.famTpl.debt > 0 ? ' · <span style="color:#ff9b85">含家庭负债 ¥' + g.famTpl.debt.toLocaleString() + '</span>' : '') + '<br>' +
+        '<b>首店筹备</b>：「' + g.shopName + '」（主打业态：' + g.biz + ' · ' + g.bizTier + ' · ' + g.diff + '）';
+    }
+  }
+
+  stepDots.forEach(function(s){ s.addEventListener('click', function(){ showPage(parseInt(s.dataset.step, 10)); }); });
+  document.getElementById('ni-next').addEventListener('click', function(){
+    if (cur === 2 && selectedTraits.size < 3) {
+      document.getElementById('ni-status').textContent = '请至少选择 3 个性格标签后再继续';
+      return;
+    }
+    document.getElementById('ni-status').textContent = '';
+    if (cur < pages.length - 1) showPage(cur + 1);
+  });
+  document.getElementById('ni-prev').addEventListener('click', function(){ if (cur > 0) showPage(cur - 1); });
+
+  document.getElementById('ni-start').addEventListener('click', async function(){
+    var g = gather();
+    if (g.traits.length < 3) { document.getElementById('ni-status').textContent = '请至少选择 3 个性格标签'; showPage(2); return; }
+    var stEl = document.getElementById('ni-status');
+    stEl.textContent = '正在将全维女帝档案、父母人脉与联动属性写入官方 MVU...';
+    try {
+      var host = window.parent || window;
+      var MvuApi = window.Mvu || (host && host.Mvu) || null;
+      var data = (MvuApi && typeof MvuApi.getMvuData === 'function') ? MvuApi.getMvuData({ type: 'message', message_id: 'latest' }) : null;
+      if (!data || !data.stat_data) data = { stat_data: {} };
+      var sd = data.stat_data;
+      sd.玩家角色 = sd.玩家角色 || {};
+      sd.玩家角色.基本信息 = Object.assign({}, sd.玩家角色.基本信息 || {}, {
+        姓名: g.name, 年龄: g.age, MBTI: g.mbti, 外貌关键词: g.appearance, 头像URL: g.avatarUrl,
+        座右铭: g.motto, 最爱颜色: g.color, 最爱美食: g.food, 兴趣爱好: g.hobbies, 性格标签: g.traits,
+        身份类型: g.identity, 路线: g.family, 家世: g.family, 经营起点: g.bizTier,
+        主打业态: g.biz, 首店名称: g.shopName, 风格: g.traits.slice(0,2).join('·') || '铁腕冷峻'
+      });
+      sd.玩家角色.学历与职场 = {
+        当前状态: g.careerStatus, 学历层次: g.eduLevel, 毕业或在读学校: g.school, 学校档次: g.schoolTier,
+        专业方向: g.majorCat, 具体专业名称: g.majorName, 职场行业: g.industry,
+        当前或原职位: g.jobTitle, 工作年限: g.workYears, 月薪副业收入: g.monthlySalary
+      };
+      sd.玩家角色.家庭与父母 = {
+        家世档位: g.family, 家庭资产规模: g.famTpl.assets, 家庭起始负债: g.famTpl.debt,
+        家族支持度: g.famTpl.sup, 家族压力值: g.famTpl.press,
+        家庭成员构成: g.famMembers, 家族核心背景事件: g.famEvent,
+        父亲: g.father, 母亲: g.mother
+      };
+      sd.玩家角色.属性 = Object.assign({}, sd.玩家角色.属性 || {}, {
+        魅力: g.attrs.魅力, 商业头脑: g.attrs.商业头脑, 领导力: g.attrs.领导力, 社交手腕: g.attrs.社交手腕,
+        基础精力上限: g.attrs.基础精力上限, 当日精力上限: g.attrs.基础精力上限, 精力: g.attrs.基础精力上限
+      });
+      sd.玩家角色.资产 = Object.assign({}, sd.玩家角色.资产 || {}, { 现金: g.finalCash });
+      if (g.famTpl.debt > 0) {
+        sd.玩家角色.资产.投资与借贷 = sd.玩家角色.资产.投资与借贷 || {};
+        sd.玩家角色.资产.投资与借贷.银行贷款列表 = [{
+          贷款ID: 'loan_fam_init', 机构: '家庭历史债务', 抵押物: '信用担保',
+          剩余本金: g.famTpl.debt, 月利率: 0.005, 剩余期数: 24
+        }];
       }
-      stEl.textContent = '已写入官方 MVU：' + name + ' · ' + origin + '（¥' + cash.toLocaleString() + '）· ' + diff + '，请直接发送你的第一句行动！';
+      sd.玩家角色.声望 = Object.assign({}, sd.玩家角色.声望 || {}, { 行业声望: g.finalRep });
+      sd.玩家角色.偏好与雷区 = Object.assign({}, sd.玩家角色.偏好与雷区 || {}, { 偏爱气质: g.prefStyle, 雷区: g.taboo });
+      sd.玩家角色.界面配置 = Object.assign({}, sd.玩家角色.界面配置 || {}, { 新手引导已完成: true, 当前视觉主题: g.theme });
+      if (g.avatarUrl) {
+        sd.玩家角色.界面配置.自定义图片映射 = Object.assign({}, sd.玩家角色.界面配置.自定义图片映射 || {}, { 'player:avatar': g.avatarUrl });
+      }
+      sd.世界状态 = Object.assign({}, sd.世界状态 || {}, { 难度模式: g.diff });
+
+      // 父母自动写入人脉圈（不覆盖原有外部人脉）
+      sd.互动与通知 = sd.互动与通知 || {};
+      var contacts = Array.isArray(sd.互动与通知.人脉圈) ? sd.互动与通知.人脉圈.filter(function(c){ return c.id !== 'ct_father' && c.id !== 'ct_mother'; }) : [];
+      contacts.unshift(
+        { id:'ct_father', 姓名:g.father.姓名 + '（父亲）', 身份:g.father.职业与职务 + ' · ' + g.father.学历, 好感度:g.father.关系亲密度, 可提供资源:g.father.可提供资源 },
+        { id:'ct_mother', 姓名:g.mother.姓名 + '（母亲）', 身份:g.mother.职业与职务 + ' · ' + g.mother.学历, 好感度:g.mother.关系亲密度, 可提供资源:g.mother.可提供资源 }
+      );
+      sd.互动与通知.人脉圈 = contacts;
+
+      if (MvuApi && typeof MvuApi.replaceMvuData === 'function') {
+        await MvuApi.replaceMvuData(data, { type: 'message', message_id: 'latest' });
+      } else if (typeof insertOrAssignVariables === 'function') {
+        insertOrAssignVariables({ stat_data: sd }, { type: 'message', message_id: 'latest' });
+      }
+    } catch (e) { console.warn('[Nanse Intro V8.4.1] MVU write fallback:', e); }
+
+    var aiPrompt = '【女帝全维开局确认 · V8.4.1】\n' +
+      '女帝档案：' + g.name + '（' + g.age + '岁，' + g.mbti + '，' + g.identity + '）｜外貌：' + g.appearance + '\n' +
+      '学历职场：' + g.eduLevel + ' · ' + g.school + '（' + g.majorName + '）｜' + g.careerStatus + ' · ' + g.industry + '/' + g.jobTitle + '（' + g.workYears + '年）\n' +
+      '性格偏好：「' + g.motto + '」｜性格：' + g.traits.join('、') + '｜兴趣：' + g.hobbies.join('、') + '\n' +
+      '家世与父母：' + g.family + '（父：' + g.father.姓名 + '，' + g.father.年龄 + '岁，' + g.father.学历 + '，' + g.father.职业与职务 + '；母：' + g.mother.姓名 + '，' + g.mother.年龄 + '岁，' + g.mother.学历 + '，' + g.mother.职业与职务 + '；背景：' + g.famEvent + '）\n' +
+      '首店与资金：「' + g.shopName + '」（' + g.biz + ' · ' + g.bizTier + ' · ' + g.diff + '），联动后启动资金 ¥' + g.finalCash.toLocaleString() + '，声望 ' + g.finalRep + '\n\n' +
+      '完整女帝履历、父母人脉与临川世界已写入 MVU。请结合她的学历职场、父母家世与性格，以第二人称写 280–420 字开场剧情：描写清晨在城西老城区接手「' + g.shopName + '」的第一幕。';
+
+    var fn = (typeof triggerSlash === 'function') ? triggerSlash
+      : ((window.parent && typeof window.parent.triggerSlash === 'function') ? window.parent.triggerSlash : null);
+    if (fn) {
+      stEl.textContent = '全维档案、父母人脉与联动属性已写入 MVU，正在为你生成开场剧情...';
+      document.getElementById('ni-start').disabled = true;
+      try { fn('/send ' + aiPrompt + ' | /trigger'); } catch (e2) { stEl.textContent = '已写入 MVU，请直接发送消息开启游戏！'; }
     } else {
-      stEl.textContent = '配置已记录（' + name + ' · ' + origin + '），请直接发送你的开局行动！';
+      stEl.textContent = '已写入 MVU，请直接发送你的第一句行动！';
     }
   });
+
+  
+  // ===== 🎲 V8.4.1 随机 Roll 引擎（玩家形象 / 学历职场 / 性格偏好 / 家世与父母 / 局势） =====
+  function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function randInt(lo, hi){ return Math.floor(Math.random() * (hi - lo + 1)) + lo; }
+  function flashLiveBar(msg){
+    var bar = document.getElementById('ni-livebar');
+    if (bar) { bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
+    if (msg) document.getElementById('ni-status').textContent = msg;
+  }
+
+  var ROLL_SURNAMES = ['沈','苏','顾','林','陆','秦','许','叶','宋','温','江','姜','黎','虞','谢','周','傅','唐'];
+  var ROLL_GIVEN_F  = ['倾城','晚吟','清欢','明月','知微','疏影','星辞','昭昭','云舒','锦瑟','南枝','听雪','若微','书瑶','绯夜','青瓷','思危','嘉禾'];
+  var ROLL_APPEAR   = [
+    '御姐气质，红唇黑发，眼波凌厉',
+    '清冷骨相，天鹅颈锁骨精致，自带疏离气场',
+    '明艳港风大波浪，眉眼含笑却藏锋芒',
+    '高智感金丝眼镜，西装裁剪利落，举止从容',
+    '纯欲猫系眼眸，慵懒卷发，笑起来令人失神',
+    '东方古典美人胚子，冷白皮黑长直，不怒自威'
+  ];
+  var ROLL_MOTTOS   = [
+    '男人可以取悦我，但不能定义我。',
+    '情绪价值明码标价，真心只留给赢家。',
+    '规矩由我来定，筹码由我来分。',
+    '爱情是锦上添花，江山才是我亲手打下的底气。',
+    '既要风花雪月，也要真金白银。',
+    '谁能让我开心，谁就能站在聚光灯下。'
+  ];
+  var ROLL_COLORS   = ['曜石黑','香槟金','酒红色','祖母绿','克莱因蓝','珍珠白','暮夜紫','玫瑰金'];
+  var ROLL_FOODS    = ['法式甜点','黑松露牛排','手冲瑰夏咖啡','日料Omakase','港式早茶','分子料理','川味私房菜','低糖燕窝羹'];
+  var ROLL_HOBBIES  = ['品茶','看展','投资','马术','高尔夫','收藏名表','品红酒','歌剧','滑雪','潜水','插花','黑胶唱片','游艇出海','古董拍卖'];
+  var ROLL_PREF_STYLES = ['清冷禁欲','忠犬年下','腹黑精英','混血贵公子','妖孽魅惑','温柔人夫','痞帅野性','高冷学霸'];
+  var ROLL_SCHOOLS  = {
+    '普通院校': ['临川财经学院','江城文理学院','南陵工商学院','海川艺术学院'],
+    '重点211': ['临川大学','东海财经大学','江南传媒大学','华中政法大学'],
+    '顶尖985/双一流': ['复旦大学','北京大学','清华大学','上海交通大学','浙江大学','南京大学'],
+    '常春藤/海外名校': ['伦敦商学院','哥伦比亚大学','牛津大学','沃顿商学院','巴黎高商 HEC','新加坡国立大学']
+  };
+  var ROLL_MAJORS   = {
+    '工商管理/金融': ['金融学','工商管理','财务管理','投资学'],
+    '艺术设计/审美': ['视觉传达','时尚买手与奢侈品管理','服装设计','室内空间设计'],
+    '传媒/公关营销': ['广告与品牌传播','新媒体运营','公共关系学','戏剧影视文学'],
+    '心理学/社会学': ['应用心理学','消费行为学','社会学'],
+    '法学/合规': ['商法与知识产权','民商法学','国际经济法'],
+    '医学/医美健康': ['皮肤美容医学','临床医学','健康管理'],
+    '计算机/数据科学': ['商业数据分析','人工智能与数据科学','信息管理'],
+    '其他自定': ['汉语言文学','国际商务','酒店与会展管理']
+  };
+  var ROLL_INDUSTRIES = ['金融投行','互联网大厂','高奢时尚','公关广告','文旅餐饮','私募基金','影视传媒','医美健康','咨询管理'];
+
+  var ROLL_PARENTS_POOL = {
+    '贫民': {
+      fJobs:['夜班出租车司机','建筑工地电工','物流货车司机','老街修车师傅'],
+      mJobs:['超市理货员','纺织厂女工','社区保洁领班','早餐摊摊主'],
+      edus:['初中及以下','高中/中专'],
+      fPers:['沉默寡言，寄全部希望于你','吃苦耐劳，嘴硬心软','脾气倔强但极护短'],
+      mPers:['坚韧唠叨，舍不得花钱','勤俭持家，总偷偷塞生活费','刀子嘴豆腐心'],
+      fRes:['熟悉全城街巷与底层门路','水电装修手工全能，可省不少杂费','跑遍临川，消息灵通'],
+      mRes:['邻里街坊口碑极好，能帮忙照应','勤快细心，打理后勤一把好手'],
+      events:['弟弟的学费和父亲的医药费是压在头上的两座山','老屋拆迁遥遥无期，全家人指望你杀出一条血路','亲戚冷眼旁观，你发誓三年内让他们高攀不起']
+    },
+    '普通家庭': {
+      fJobs:['国企科长','中学教导主任','供电局工程师','社区医院主治医师'],
+      mJobs:['重点中学教师','银行柜台主管','机关财务会计','药房店长'],
+      edus:['大专','本科'],
+      fPers:['谨慎务实，担心你做生意吃亏','传统稳重，嘴上反对暗中打听','讲原则重面子'],
+      mPers:['温柔支持，怕你学坏','精打细算，常来店里悄悄视察','开明通达，鼓励你独立'],
+      fRes:['本地国企与基础行政办事经验','熟悉本地基建与物业审批流程','老同事遍布本地事业单位'],
+      mRes:['桃李满城的学生与家长圈口碑','财务记账与银行基础贷款门路'],
+      events:['父母抵押老房给你凑启动资金，只盼你平安体面','家里总催你三十岁前成家，你决定先立业再谈感情','亲友圈觉得女孩子创业太折腾，你偏要做出样子']
+    },
+    '中产家庭': {
+      fJobs:['律师事务所合伙人','三甲医院外科主任','会计师事务所总监','外企区域经理','大学商学院教授'],
+      mJobs:['私立医院副院长','高定珠宝主理人','资深媒体主编','金融机构财富总监','艺术画廊策展人'],
+      edus:['本科','硕士','博士/海外名校'],
+      fPers:['精明理性，给你当商业军师','儒雅睿智，看重长期格局','毒舌严格但关键时刻兜底'],
+      mPers:['优雅强势，要求你规矩经营','审美极佳，常给你挑穿搭与软装','社交达人，眼光挑剔'],
+      fRes:['免费法律咨询与合规风控背书','本地专业精英圈与财税审计人脉','高校与商界校友资源'],
+      mRes:['医疗医美渠道与高端贵妇圈人脉','本地时尚媒体与艺术圈推广资源','高净值女性客群私域引荐'],
+      events:['家族聚会总有人试探你的「正经生意」','父母给你两年试错期，做不出成绩就得回家接班','表亲都在比拼海外履历，你决定用真金白银赢下话语权']
+    },
+    '富裕家庭': {
+      fJobs:['地产开发公司董事','连锁商业综合体董事长','新能源科技公司创始人','私募股权基金合伙人'],
+      mJobs:['慈善基金会主席','高奢买手集团总裁','拍卖行执行董事','名媛俱乐部发起人'],
+      edus:['本科','硕士','博士/海外名校'],
+      fPers:['雷厉风行，拿你当继承人培养','杀伐果断，只认利润报表','宠女狂魔，嘴上严厉卡随便刷'],
+      mPers:['八面玲珑，教你顶级社交手腕','气场全开，最看不得女儿受委屈','优雅从容，掌握全城名流名单'],
+      fRes:['黄金商圈铺位优先选址权与免租谈判力','千万级商业银行信用授信渠道','商界大佬闭门酒会入场券'],
+      mRes:['临川顶级名媛与高净值女客圈直推','高奢品牌 VIP 通道与慈善晚宴席位'],
+      events:['家族企业内斗暗流涌动，你要用独立商业版图证明自己','父辈想把你嫁给门当户对的联姻对象，你选择自己当豪门','哥哥接管实业，你掌舵新消费与男色经济板块']
+    },
+    '豪门': {
+      fJobs:['跨国资本控股集团董事长','百年财阀家族掌舵人','全球顶级投行亚太区主席'],
+      mJobs:['高奢艺术品收藏家 / 时尚集团董事','欧洲老牌珠宝世家继承人','国际顶级慈善晚宴主席'],
+      edus:['硕士','博士/海外名校'],
+      fPers:['深沉威严，只看结果不看过程','不动声色却一句话能定商圈生死','对女儿极度纵容但要求必须登顶'],
+      mPers:['高贵冷艳，审美挑剔至极','出身名门，举手投足皆是教科书','眼光毒辣，最懂如何拿捏人心'],
+      fRes:['顶级银行无限授信与资本并购通道','政商两界核心话语权与跨国牌照资源'],
+      mRes:['国际高奢品牌联名与顶流时尚圈直通车','全球顶级拍卖行与名流私宴核心席位'],
+      events:['你姓的那个字在这座城市颇有分量，全城都在看你的商业首秀','家族元老会设下三年对赌，赢了便执掌千亿资本新板块','全城名门公子排着队想攀附，你却偏爱亲手捧红属于自己的王牌']
+    }
+  };
+  var ROLL_F_GIVEN = ['怀瑾','振华','建国','明远','崇山','震寰','柏舟','景行','志强','承业','文渊','庭深','大勇','正德'];
+  var ROLL_M_GIVEN = ['婉清','雅琴','淑芬','若霜','明珠','兰芝','雪柔','曼殊','秀英','静姝','锦华','知画','凝霜','云霓'];
+
+  function rollStep1(){
+    var surname = pick(ROLL_SURNAMES);
+    document.getElementById('ni-name').value = surname + pick(ROLL_GIVEN_F);
+    document.getElementById('ni-age').value = randInt(20, 32);
+    document.getElementById('ni-mbti').value = pick(MBTI)[0];
+    document.getElementById('ni-appearance').value = pick(ROLL_APPEAR);
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机生成女帝形象：' + document.getElementById('ni-name').value + ' · ' + document.getElementById('ni-mbti').value);
+  }
+
+  function rollStep2(){
+    var age = parseInt(document.getElementById('ni-age').value, 10) || 24;
+    var statuses = age <= 22 ? ['在读学生','已进入职场','全职创业者'] : ['已进入职场','全职创业者','自由投资人/家族接班','在读学生'];
+    var st = pick(statuses);
+    document.getElementById('ni-career-status').value = st;
+    var edus = st === '在读学生' ? ['本科','硕士','博士','海外名校MBA/海归'] : ['高中/中专','大专','本科','硕士','博士','海外名校MBA/海归'];
+    var edu = pick(edus);
+    document.getElementById('ni-edu-level').value = edu;
+    var sTier = edu === '海外名校MBA/海归' ? '常春藤/海外名校' : pick(['普通院校','重点211','顶尖985/双一流','常春藤/海外名校']);
+    document.getElementById('ni-school-tier').value = sTier;
+    document.getElementById('ni-school').value = pick(ROLL_SCHOOLS[sTier]);
+    var mCat = pick(Object.keys(ROLL_MAJORS));
+    document.getElementById('ni-major-cat').value = mCat;
+    document.getElementById('ni-major-name').value = pick(ROLL_MAJORS[mCat]);
+    if (st === '在读学生') {
+      document.getElementById('ni-industry').value = '无（在读）';
+      document.getElementById('ni-job-title').value = '在校学生';
+      document.getElementById('ni-work-years').value = 0;
+    } else {
+      document.getElementById('ni-industry').value = pick(ROLL_INDUSTRIES);
+      var jobs = st === '自由投资人/家族接班'
+        ? ['部门总监/高级经理','合伙人/VP/高管','家族企业副总']
+        : ['基层专员/管培生','主管/项目经理','部门总监/高级经理','合伙人/VP/高管'];
+      document.getElementById('ni-job-title').value = pick(jobs);
+      document.getElementById('ni-work-years').value = randInt(1, Math.max(1, Math.min(12, age - 20)));
+    }
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机生成学历职场：' + edu + ' · ' + document.getElementById('ni-school').value + ' · ' + document.getElementById('ni-job-title').value);
+  }
+
+  function rollStep3(){
+    document.getElementById('ni-motto').value = pick(ROLL_MOTTOS);
+    document.getElementById('ni-color').value = pick(ROLL_COLORS);
+    document.getElementById('ni-food').value = pick(ROLL_FOODS);
+    var hb = [];
+    while (hb.length < 3) { var h = pick(ROLL_HOBBIES); if (hb.indexOf(h) < 0) hb.push(h); }
+    document.getElementById('ni-hobbies').value = hb.join('，');
+    selectedTraits.clear();
+    var targetCnt = randInt(3, 6);
+    while (selectedTraits.size < targetCnt) selectedTraits.add(pick(TRAITS));
+    traitBox.querySelectorAll('.ni-chip').forEach(function(el){
+      el.classList.toggle('selected', selectedTraits.has(el.textContent));
+    });
+    cntEl.textContent = String(selectedTraits.size);
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机生成性格标签（' + Array.from(selectedTraits).join('·') + '）与私密偏好');
+  }
+
+  function rollParentsOnly(){
+    var pool = ROLL_PARENTS_POOL[selectedFamily] || ROLL_PARENTS_POOL['中产家庭'];
+    var playerName = (document.getElementById('ni-name').value || '沈倾城').trim();
+    var fSurname = playerName ? playerName[0] : pick(ROLL_SURNAMES);
+    var mSurname = pick(ROLL_SURNAMES.filter(function(s){ return s !== fSurname; }));
+    var pAge = parseInt(document.getElementById('ni-age').value, 10) || 24;
+    var fAge = clamp(pAge + randInt(24, 33), 42, 78);
+    var mAge = clamp(fAge - randInt(0, 5), 40, 75);
+    document.getElementById('ni-f-name').value = fSurname + pick(ROLL_F_GIVEN);
+    document.getElementById('ni-f-age').value = fAge;
+    document.getElementById('ni-f-edu').value = pick(pool.edus);
+    document.getElementById('ni-f-job').value = pick(pool.fJobs);
+    document.getElementById('ni-f-pers').value = pick(pool.fPers);
+    document.getElementById('ni-f-res').value = pick(pool.fRes);
+    document.getElementById('ni-m-name').value = mSurname + pick(ROLL_M_GIVEN);
+    document.getElementById('ni-m-age').value = mAge;
+    document.getElementById('ni-m-edu').value = pick(pool.edus);
+    document.getElementById('ni-m-job').value = pick(pool.mJobs);
+    document.getElementById('ni-m-pers').value = pick(pool.mPers);
+    document.getElementById('ni-m-res').value = pick(pool.mRes);
+    var sibs = pick([['父亲','母亲'],['父亲','母亲','哥哥'],['父亲','母亲','弟弟'],['父亲','母亲','表姐'],['父亲','母亲','姐姐']]);
+    document.getElementById('ni-fam-members').value = sibs.join('，');
+    document.getElementById('ni-fam-event').value = pick(pool.events);
+    refreshLiveBar();
+    flashLiveBar('🎲 已为「' + selectedFamily + '」随机生成新父母：' + document.getElementById('ni-f-name').value + ' & ' + document.getElementById('ni-m-name').value);
+  }
+
+  function rollFamilyAndParents(){
+    var tier = pick(['贫民','普通家庭','中产家庭','富裕家庭','豪门']);
+    selectedFamily = tier;
+    root.querySelectorAll('.ni-cards[data-role="family"] .ni-card').forEach(function(c){
+      c.classList.toggle('selected', c.dataset.value === tier);
+    });
+    renderBizOptions();
+    rollParentsOnly();
+    flashLiveBar('🎲 已随机家世「' + tier + '」与专属父母档案！');
+  }
+
+  function rollStep5(){
+    var bt = pick(['传奇起点','优质起点','普通起点','艰难起点','地狱开局']);
+    selectedBizTier = bt;
+    root.querySelectorAll('.ni-cards[data-role="business"] .ni-card').forEach(function(c){
+      c.classList.toggle('selected', c.dataset.value === bt);
+    });
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机经营起点：' + bt);
+  }
+
+  function rollStep6(){
+    var bizSel = document.getElementById('ni-biz');
+    var avail = Array.from(bizSel.options).filter(function(o){ return !o.disabled; });
+    if (avail.length) bizSel.value = pick(avail).value;
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机主打业态：' + bizSel.value);
+  }
+
+  function rollStep7(){
+    document.getElementById('ni-shop').value = pick(RAND_SHOPS);
+    document.getElementById('ni-theme').value = pick(['obsidian_gold','velvet_rose','jade_ink']);
+    var ps = [];
+    while (ps.length < 2) { var x = pick(ROLL_PREF_STYLES); if (ps.indexOf(x) < 0) ps.push(x); }
+    document.getElementById('ni-pref-style').value = ps.join('，');
+    refreshLiveBar();
+    flashLiveBar('🎲 已随机首店名「' + document.getElementById('ni-shop').value + '」与偏好配置');
+  }
+
+  document.getElementById('ni-roll-step1').addEventListener('click', rollStep1);
+  document.getElementById('ni-roll-step2').addEventListener('click', rollStep2);
+  document.getElementById('ni-roll-step3').addEventListener('click', rollStep3);
+  document.getElementById('ni-roll-family').addEventListener('click', rollFamilyAndParents);
+  document.getElementById('ni-roll-parents').addEventListener('click', rollParentsOnly);
+  document.getElementById('ni-roll-step5').addEventListener('click', rollStep5);
+  document.getElementById('ni-roll-step6').addEventListener('click', rollStep6);
+  document.getElementById('ni-roll-step7').addEventListener('click', rollStep7);
+  document.getElementById('ni-roll-all').addEventListener('click', function(){
+    rollStep1(); rollStep2(); rollStep3(); rollFamilyAndParents(); rollStep5(); rollStep6(); rollStep7();
+    if (cur === pages.length - 1) showPage(cur);
+    flashLiveBar('🎲 已一键随机 Roll 整套女帝开局！你可以继续微调任意一项，或直接跳到第 8 步确认开局');
+  });
+
+  showPage(0);
 })();
 </script>
+</body>
+</html>

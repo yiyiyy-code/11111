@@ -393,7 +393,7 @@ this.toastBanner = null;
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.0</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.4.1</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
@@ -657,8 +657,19 @@ this.toastBanner = null;
                   </div>
                 </div>
                 <div style="flex:1;">
-                  <div class="ns-kv"><span class="k">家世出身</span><span class="v">${esc(p.基本信息.家世)}</span></div>
-                  <div class="ns-kv"><span class="k">处事风格</span><span class="v">${esc(p.基本信息.风格)}</span></div>
+                  <div class="ns-kv"><span class="k">年龄 / MBTI</span><span class="v">${p.基本信息.年龄 || 24}岁 · ${esc(p.基本信息.MBTI || 'ENTJ')}</span></div>
+                  <div class="ns-kv"><span class="k">家世 / 身份</span><span class="v">${esc(p.基本信息.家世)} · ${esc(p.基本信息.身份类型 || '创业者')}</span></div>
+                  <div class="ns-kv"><span class="k">经营起点 / 业态</span><span class="v">${esc(p.基本信息.经营起点 || '普通起点')} · ${esc(p.基本信息.主打业态 || '陪聊工作室')}</span></div>
+                  <div class="ns-kv"><span class="k">外貌气质</span><span class="v">${esc(p.基本信息.外貌关键词 || p.基本信息.风格)}</span></div>
+                  <div class="ns-kv"><span class="k">座右铭</span><span class="v">${esc(p.基本信息.座右铭 || '男人可以取悦我，但不能定义我。')}</span></div>
+                  <div class="ns-kv"><span class="k">偏好（色/食）</span><span class="v">${esc(p.基本信息.最爱颜色 || '黑色')} · ${esc(p.基本信息.最爱美食 || '法式甜点')}</span></div>
+                  <div class="ns-kv"><span class="k">兴趣爱好</span><span class="v">${esc((p.基本信息.兴趣爱好 || ['品茶','看展','投资']).join('、'))}</span></div>
+                  <div class="ns-kv"><span class="k">性格标签</span><span class="v">${esc((p.基本信息.性格标签 || ['野心','果敢','精致']).join(' · '))}</span></div>
+                  <div class="ns-kv"><span class="k">学历 / 院校</span><span class="v">${esc((p.学历与职场 && p.学历与职场.学历层次) || '本科')} · ${esc((p.学历与职场 && p.学历与职场.毕业或在读学校) || '临川大学')}（${esc((p.学历与职场 && p.学历与职场.具体专业名称) || '金融学')}）</span></div>
+                  <div class="ns-kv"><span class="k">职场身份</span><span class="v">${esc((p.学历与职场 && p.学历与职场.当前状态) || '已进入职场')} · ${esc((p.学历与职场 && p.学历与职场.职场行业) || '金融投行')} / ${esc((p.学历与职场 && p.学历与职场.当前或原职位) || '主管/项目经理')}（${(p.学历与职场 && p.学历与职场.工作年限) ?? 3}年）</span></div>
+                  <div class="ns-kv"><span class="k">父亲档案</span><span class="v">${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.姓名) || '沈怀瑾')}（${(p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.年龄) || 52}岁 · ${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.学历) || '硕士')} · ${esc((p.家庭与父母 && p.家庭与父母.父亲 && p.家庭与父母.父亲.职业与职务) || '律师事务所合伙人')}）</span></div>
+                  <div class="ns-kv"><span class="k">母亲档案</span><span class="v">${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.姓名) || '苏婉清')}（${(p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.年龄) || 50}岁 · ${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.学历) || '硕士')} · ${esc((p.家庭与父母 && p.家庭与父母.母亲 && p.家庭与父母.母亲.职业与职务) || '私立医院副院长')}）</span></div>
+                  <div class="ns-kv"><span class="k">家族脉络</span><span class="v">支持度 ${(p.家庭与父母 && p.家庭与父母.家族支持度) ?? 65} · 压力 ${(p.家庭与父母 && p.家庭与父母.家族压力值) ?? 35} · ${esc((p.家庭与父母 && p.家庭与父母.家族核心背景事件) || '')}</span></div>
                   <div class="ns-kv"><span class="k">连续熬夜天数</span><span class="v">${p.属性.连续熬夜天数} 天</span></div>
                   <div class="ns-kv"><span class="k">偏爱国籍</span><span class="v">${esc((p.偏好与雷区.偏爱国籍 || []).join(' / '))}</span></div>
                 </div>
