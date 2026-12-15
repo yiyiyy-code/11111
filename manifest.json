@@ -1,11 +1,11 @@
 {
-  "display_name": "女帝·男色经济模拟器 V8.4.1（纯状态栏）",
+  "display_name": "女帝·男色经济模拟器 V8.5.0（纯状态栏）",
   "loading_order": 50,
   "requires": [],
   "optional": [],
   "js": "index.js",
   "css": "dist/nanse-ui.v7.css",
   "author": "yiyiyy-code",
-  "version": "8.4.1",
+  "version": "8.5.0",
   "homePage": "https://github.com/yiyiyy-code/11111"
 }

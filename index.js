@@ -1,10 +1,10 @@
 /**
- * 《女帝·男色经济模拟器》V8.4.1 — SillyTavern 官方扩展入口（纯状态栏版）
+ * 《女帝·男色经济模拟器》V8.5.0 — SillyTavern 官方扩展入口（纯状态栏版）
  */
 (function () {
   'use strict';
 
-  const VER = '8.4.1';
+  const VER = '8.5.0';
   const CDN_BASE = 'https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
 
   function getScriptBase() {

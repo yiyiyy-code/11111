@@ -1,3 +1,4 @@
+// 《女帝·男色经济模拟器》V8.5.0 官方 MVU ZOD 4 变量结构脚本（与 [initvar] 100% 严格对齐）
 import { registerMvuSchema } from 'https://testingcf.jsdelivr.net/gh/StageDog/tavern_resource/dist/util/mvu_zod.js';
 
 // === 派生计算函数（与前端 schema.v7.js / V8 全量规范 100% 一致）===
@@ -459,7 +460,7 @@ export const Schema = z.object({
       首店名称: z.string().prefault('绯色公馆'),
       风格: z.string().prefault('铁腕冷峻'),
       立绘ID: z.string().prefault('f_cn_05_ceo_black'),
-    }),
+    }).prefault({}),
     学历与职场: EducationCareerSchema.prefault({}),
     家庭与父母: FamilyParentsSchema.prefault({}),
     属性: z.object({
@@ -486,14 +487,14 @@ export const Schema = z.object({
         衣橱库存: z.array(WardrobeItemSchema).prefault([]),
         累计奢品消费: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
         黑金会员折扣: z.coerce.number().transform(v => _.clamp(Number(v), 0.75, 1.0)).prefault(1.0),
-      }),
+      }).prefault({}),
       投资与借贷: z.object({
         股票基金持仓: z.array(StockHoldingSchema).prefault([]),
         天使股权: z.array(AngelEquitySchema).prefault([]),
         银行贷款列表: z.array(BankLoanSchema).prefault([]),
         本月已缴税: z.boolean().prefault(false),
         破产急救剩余天数: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 30)).prefault(0),
-      }),
+      }).prefault({}),
     }),
     声望: z.object({
       行业声望: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(35),
@@ -511,7 +512,7 @@ export const Schema = z.object({
       偏爱国籍: z.array(z.string()).prefault(['中国', '欧美']),
       偏爱气质: z.array(z.string()).prefault([]),
       雷区: z.array(z.string()).prefault([]),
-    }),
+    }).prefault({}),
     界面配置: z.object({
       自定义图片映射: z.record(z.string(), z.string()).prefault({}),
       图片焦距锚点映射: z.record(z.string(), z.enum(['top', 'center', 'bottom'])).prefault({}),
@@ -551,7 +552,7 @@ export const Schema = z.object({
       景气指数: z.coerce.number().transform(v => _.clamp(Math.round(v), 30, 200)).prefault(100),
       热搜榜: z.array(HotSearchSchema).transform(a => a.slice(-10)).prefault([]),
       舆情危机列表: z.array(CrisisSchema).transform(a => a.slice(-10)).prefault([]),
-    }),
+    }).prefault({}),
     营销与拍卖: z.object({
       进行中企划: z.array(MarketingCampaignSchema).transform(a => a.slice(-12)).prefault([]),
       拍卖与藏品池: z.array(AuctionLotSchema).transform(a => a.slice(-15)).prefault([]),
@@ -560,20 +561,20 @@ export const Schema = z.object({
       已解锁成就ID: z.array(z.string()).prefault([]),
       进行中任务: z.array(TaskItemSchema).transform(a => a.slice(-15)).prefault([]),
       终局标识: z.string().nullable().prefault(null),
-    }),
+    }).prefault({}),
     集团与法务: z.object({
       子公司列表: z.array(z.object({ 名称: z.string(), 领域: z.string(), 估值: z.coerce.number().prefault(0) })).prefault([]),
       跨界合作项目: z.array(z.object({ 名称: z.string(), 合作方: z.string(), 状态: z.string().prefault('筹备中') })).prefault([]),
       法务合同与纠纷: z.array(LegalItemSchema).transform(a => a.slice(-15)).prefault([]),
       税务稽查风险: z.coerce.number().transform(v => _.clamp(Math.round(v), 0, 100)).prefault(10),
       重大违约次数: z.coerce.number().transform(v => Math.max(0, Math.round(v))).prefault(0),
-    }),
+    }).prefault({}),
     地点位点冷却记录: z.record(z.string(), z.coerce.number()).prefault({}),
     历史与流水: z.object({
       近期财务流水: z.array(FinanceLogSchema).transform(a => a.slice(-20)).prefault([]),
       近期履历日志: z.array(EventLogSchema).transform(a => a.slice(-20)).prefault([]),
       月度汇总归档: z.array(MonthlyArchiveSchema).transform(a => a.slice(-12)).prefault([]),
-    }),
+    }).prefault({}),
   }),
 
   店铺: z.array(ShopSchema).prefault([]),
@@ -582,11 +583,11 @@ export const Schema = z.object({
   客户: z.object({
     VIP列表: z.array(VipCustomerSchema).prefault([]),
     工单列表: z.array(WorkOrderSchema).transform(a => a.slice(-15)).prefault([]),
-  }),
+  }).prefault({}),
 
   竞争对手: z.object({
     三大势力: z.array(RivalSchema).prefault([]),
-  }),
+  }).prefault({}),
 
   互动与通知: z.object({
     未读通知: z.array(NoticeSchema).transform(a => a.slice(-15)).prefault([]),
@@ -594,7 +595,7 @@ export const Schema = z.object({
     待面试候选池: z.array(CandidateSchema).transform(a => a.slice(-12)).prefault([]),
     政商人脉: z.array(ContactPersonSchema).prefault([]),
     商务商单池: z.array(CommercialDealSchema).transform(a => a.slice(-10)).prefault([]),
-  }),
+  }).prefault({}),
 });
 
 $(() => {

@@ -1,7 +1,7 @@
 [
   {
     "id": "3e301e7f-acd5-503d-9a35-75a87917f8ae",
-    "scriptName": "[不发送]去除变量更新",
+    "scriptName": "[V8.5.0] [不发送]去除变量更新",
     "findRegex": "/<update(?:variable)?>(?:(?!.*<\\/update(?:variable)?>).*$|.*<\\/update(?:variable)?>)/gsi",
     "replaceString": "",
     "trimStrings": [],
@@ -19,7 +19,7 @@
   },
   {
     "id": "b34b5c9b-6cc4-5919-a73a-c3c661bdcbfc",
-    "scriptName": "[不发送]去除界面占位符",
+    "scriptName": "[V8.5.0] [不发送]去除界面占位符",
     "findRegex": "/<(?:StatusPlaceHolderImpl|IntroWizardPlaceHolder)\\s*\\/>/g",
     "replaceString": "",
     "trimStrings": [],
@@ -36,7 +36,7 @@
   },
   {
     "id": "47d1e876-6351-5bf0-a74d-2722c742521c",
-    "scriptName": "[折叠]变量更新中",
+    "scriptName": "[V8.5.0] [折叠]变量更新中",
     "findRegex": "/<update(?:variable)?>(?!.*<\\/update(?:variable)?>)\\s*(.*)\\s*$/gsi",
     "replaceString": "<details>\n<summary>✦ 女帝账本 · 变量更新中{{random::.::..::...}}</summary>\n$1\n</details>",
     "trimStrings": [],
@@ -54,7 +54,7 @@
   },
   {
     "id": "3ec422e1-3dae-5faf-a401-4bdc10d7c22d",
-    "scriptName": "[折叠]完整变量更新",
+    "scriptName": "[V8.5.0] [折叠]完整变量更新",
     "findRegex": "/<update(?:variable)?>\\s*(.*)\\s*<\\/update(?:variable)?>/gsi",
     "replaceString": "<details>\n<summary>✦ 女帝账本 · MVU 变量已同步</summary>\n$1\n</details>",
     "trimStrings": [],
@@ -72,9 +72,9 @@
   },
   {
     "id": "ca45317e-367d-5038-b545-6fdd9b5ccb92",
-    "scriptName": "[界面]初始开场向导页",
+    "scriptName": "[V8.5.0] [界面]初始开场向导页",
     "findRegex": "<IntroWizardPlaceHolder/>",
-    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-intro.v7.html?v=8.4.1&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-intro.v7.html?v=8.4.1');});})();\n</script>\n</body>\n```",
+    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-intro.v7.html?v=8.5.0&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-intro.v7.html?v=8.5.0');});})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2
@@ -89,9 +89,9 @@
   },
   {
     "id": "e432c2d4-0fa3-5f25-8391-9c43a07cca84",
-    "scriptName": "[界面]日常女帝状态栏",
+    "scriptName": "[V8.5.0] [界面]日常女帝状态栏",
     "findRegex": "<StatusPlaceHolderImpl/>",
-    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-panel.v7.html?v=8.4.1&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-panel.v7.html?v=8.4.1');});})();\n</script>\n</body>\n```",
+    "replaceString": "```\n<body>\n<script>\n(function(){var t=Date.now();$('body').load('/scripts/extensions/third-party/11111/dist/nanse-panel.v7.html?v=8.5.0&t='+t, function(_, status){if (status === 'error') $('body').load('https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main/dist/nanse-panel.v7.html?v=8.5.0');});})();\n</script>\n</body>\n```",
     "trimStrings": [],
     "placement": [
       2
@@ -106,7 +106,7 @@
   },
   {
     "id": "9d9d6121-da0e-5863-9c51-291eed96952c",
-    "scriptName": "[美化]格式化偶遇提示框",
+    "scriptName": "[V8.5.0] [美化]格式化偶遇提示框",
     "findRegex": "/<encounter_notice>([\\s\\S]*?)<\\/encounter_notice>/gi",
     "replaceString": "<div style=\"padding:10px 14px;border-left:3px solid #d4af37;background:rgba(212,175,55,0.1);border-radius:8px;margin:8px 0;\">$1</div>",
     "trimStrings": [],

@@ -393,7 +393,7 @@ this.toastBanner = null;
             <div class="ns-brand">
               <img class="ns-compact-avatar" src="${esc(pImg)}" alt="女帝" data-act="edit-img" data-target="player" data-key="player:avatar">
               <div>
-                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.4.1</span></div>
+                <div class="ns-brand-title">女帝·男色经济模拟器 <span style="font-size:11px;opacity:0.8;color:#f3d97d;">V8.5.0</span></div>
                 <div class="ns-brand-sub">
                   <span>${ic(t.昼夜 === '夜景' ? 'moon-fill' : 'sun-fill', '', 12)} ${esc(t.日期)} · 第${t.累计天数}天 ${slotLabel(t.当前槽位)}</span>
                   <span class="ns-tag gold">${esc(w.难度模式)}</span>
