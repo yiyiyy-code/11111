@@ -1,98 +1,108 @@
-// SillyTavern Third-Party Extension Entry for 《女帝·男色经济模拟器》V5 (自适应任意仓库名)
+/**
+ * 《女帝·男色经济模拟器》V7.2.0 — SillyTavern 官方扩展入口 (挂载输入框左侧魔法棒 #extensionsMenu)
+ * 安装方式：SillyTavern「扩展 (Extensions) → 安装扩展」填入本仓库 GitHub 地址即可自动加载。
+ */
 (function () {
   'use strict';
 
-  var EXT_BASE = '';
-  try {
-    if (document.currentScript && document.currentScript.src) {
-      EXT_BASE = document.currentScript.src.replace(/index\.js.*$/, '');
-    }
-    if (!EXT_BASE) {
-      var scripts = document.querySelectorAll('script[src]');
-      for (var i = scripts.length - 1; i >= 0; i--) {
-        if (scripts[i].src && scripts[i].src.indexOf('/extensions/third-party/') !== -1 && scripts[i].src.indexOf('index.js') !== -1) {
-          EXT_BASE = scripts[i].src.replace(/index\.js.*$/, '');
-          break;
-        }
-      }
-    }
-  } catch (e) { /* ignore */ }
+  const EXT_ID = 'nanse-economy-v7';
+  const CDN_BASE = 'https://testingcf.jsdelivr.net/gh/yiyiyy-code/11111@main';
 
-  if (!EXT_BASE) {
-    EXT_BASE = '/scripts/extensions/third-party/11111/';
-  }
-
-  function ensurePhosphorIcons() {
-    if (document.getElementById('nanse-phosphor-css')) return;
-    var link = document.createElement('link');
-    link.id = 'nanse-phosphor-css';
-    link.rel = 'stylesheet';
-    link.href = 'https://testingcf.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css';
-    link.media = 'print';
-    link.onload = function () { link.media = 'all'; };
-    document.head.appendChild(link);
-  }
-
-  function isNanseActive() {
+  function getScriptBase() {
     try {
-      var ctx = window.SillyTavern && typeof window.SillyTavern.getContext === 'function'
-        ? window.SillyTavern.getContext()
-        : null;
-      if (ctx && ctx.characters && ctx.characterId !== undefined && ctx.characters[ctx.characterId]) {
-        var name = String(ctx.characters[ctx.characterId].name || '');
-        if (name.indexOf('女帝') !== -1 || name.indexOf('男色经济') !== -1) return true;
-      }
-    } catch (e) { /* ignore */ }
-    return Boolean(document.querySelector('#nanse-v5-root') || document.querySelector('#nanse-intro-root'));
+      const cur = document.currentScript && document.currentScript.src;
+      if (cur) return cur.replace(/\/st-extension\.js(?:\?.*)?$/, '');
+    } catch (_) {}
+    return `/scripts/extensions/third-party/${EXT_ID}`;
   }
 
-  function mountStatusHud() {
-    ensurePhosphorIcons();
-    if (window.NANSE_UI && typeof window.NANSE_UI.mount === 'function') {
-      var hud = document.getElementById('nanse-v5-hud');
-      if (hud) hud.style.display = '';
-      window.NANSE_UI.mount();
-      return;
-    }
-    if (!document.getElementById('nanse-v5-core-js')) {
-      var s = document.createElement('script');
-      s.id = 'nanse-v5-core-js';
-      s.src = EXT_BASE + 'dist/nanse-ui.v5.js';
-      s.onload = function () {
-        if (window.NANSE_UI) window.NANSE_UI.mount();
+  const EXT_BASE = getScriptBase();
+
+  function loadScriptOnce(id, localUrl, cdnUrl) {
+    return new Promise((resolve) => {
+      if (document.getElementById(id)) return resolve(true);
+      const sc = document.createElement('script');
+      sc.id = id;
+      sc.src = localUrl;
+      sc.onload = () => resolve(true);
+      sc.onerror = () => {
+        const fb = document.createElement('script');
+        fb.id = `${id}-cdn`;
+        fb.src = cdnUrl;
+        fb.onload = () => resolve(true);
+        fb.onerror = () => resolve(false);
+        document.head.appendChild(fb);
       };
-      document.head.appendChild(s);
-    }
+      document.head.appendChild(sc);
+    });
   }
 
-  function hideHud() {
-    var hud = document.getElementById('nanse-v5-hud');
-    if (hud) hud.style.display = 'none';
+  async function ensureNanseUI() {
+    if (window.NanseUI && typeof window.NanseUI.openStandalonePhone === 'function') {
+      return window.NanseUI;
+    }
+    await loadScriptOnce('nanse-v7-icons-js', `${EXT_BASE}/dist/nanse-icons.v7.js`, `${CDN_BASE}/dist/nanse-icons.v7.js`);
+    await loadScriptOnce('nanse-v7-ui-js', `${EXT_BASE}/dist/nanse-ui.v7.js`, `${CDN_BASE}/dist/nanse-ui.v7.js`);
+    return window.NanseUI || null;
   }
 
-  function syncVisibility() {
-    if (isNanseActive()) {
-      mountStatusHud();
-    } else {
-      hideHud();
+  function createWandMenuItem(id, iconClass, label, onClick) {
+    const item = document.createElement('div');
+    item.id = id;
+    item.className = 'list-group-item flex-container flexGap5 interactable';
+    item.tabIndex = 0;
+    item.setAttribute('role', 'button');
+    item.innerHTML = `<div class="fa-solid ${iconClass} extensionsMenuExtensionButton"></div><span>${label}</span>`;
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const menu = document.getElementById('extensionsMenu');
+      if (menu && menu.style) menu.style.display = 'none';
+      onClick();
+    });
+    return item;
+  }
+
+  function mountWandMenuEntries() {
+    const menu = document.getElementById('extensionsMenu');
+    if (!menu) return false;
+
+    if (!document.getElementById('nanse_wand_phone_btn')) {
+      menu.appendChild(
+        createWandMenuItem('nanse_wand_phone_btn', 'fa-mobile-screen-button', '📱 女帝小手机', async () => {
+          const ui = await ensureNanseUI();
+          if (ui && typeof ui.openStandalonePhone === 'function') ui.openStandalonePhone('home');
+        })
+      );
     }
+
+    if (!document.getElementById('nanse_wand_panel_btn')) {
+      menu.appendChild(
+        createWandMenuItem('nanse_wand_panel_btn', 'fa-crown', '👑 女帝状态栏 (展开/收起)', async () => {
+          const ui = await ensureNanseUI();
+          if (ui && typeof ui.toggleActivePanel === 'function') ui.toggleActivePanel();
+        })
+      );
+    }
+
+    return true;
   }
 
   function init() {
-    syncVisibility();
-    try {
-      var ctx = window.SillyTavern && window.SillyTavern.getContext && window.SillyTavern.getContext();
-      if (ctx && ctx.eventSource && ctx.event_types) {
-        ctx.eventSource.on(ctx.event_types.CHAT_CHANGED, function () { setTimeout(syncVisibility, 120); });
-        ctx.eventSource.on(ctx.event_types.MESSAGE_RECEIVED, function () { setTimeout(syncVisibility, 120); });
-        ctx.eventSource.on(ctx.event_types.MESSAGE_RENDERED, function () { setTimeout(syncVisibility, 120); });
-      }
-    } catch (e) { /* ignore */ }
+    ensureNanseUI();
+    if (!mountWandMenuEntries()) {
+      const obs = new MutationObserver(() => {
+        if (mountWandMenuEntries()) obs.disconnect();
+      });
+      obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  if (typeof window !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
   }
 })();
